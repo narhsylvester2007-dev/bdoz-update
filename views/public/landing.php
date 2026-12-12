@@ -106,9 +106,9 @@
         .fade-up { opacity: 1 !important; transform: none !important; }
       }
     </style>
-    
+    <link rel="stylesheet" href="/assets/site-theme.css?v=1">
   </head>
-  <body class="bg-slate-950 text-white">
+  <body class="site-marketing bg-slate-950 text-white">
     <!-- ── Navbar ─────────────────────────────────────────────────────────── -->
     <nav
       class="fixed top-0 left-0 right-0 z-50 bg-slate-950/80 backdrop-blur-md border-b border-white/5"

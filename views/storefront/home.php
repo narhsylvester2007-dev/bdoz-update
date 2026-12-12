@@ -96,6 +96,7 @@
         <?php include __DIR__ . '/_theme.php'; ?>
     </style>
     <?php include __DIR__ . '/_rounded.php'; ?>
+    <link rel="stylesheet" href="/assets/site-theme.css?v=1">
 </head>
 <body data-shop-style="<?= e($storefront['theme_style'] ?: 'dark') ?>" data-landing-design="<?= e($storefront['landing_design'] ?: 'aurora') ?>">
 <header class="nav">
