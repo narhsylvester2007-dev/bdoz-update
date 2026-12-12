@@ -18,6 +18,9 @@ return function (Router $r): void {
     $r->post('/admin/maintenance', [AdminController::class, 'maintenance'], ['auth']);
     $r->post('/admin/widgets/{widget_name}', [AdminController::class, 'widget'], ['auth']);
     $r->post('/admin/seasonal-theme', [AdminController::class, 'seasonal'], ['auth']);
+    $r->get('/admin/seasonal-music', [\App\Controllers\SeasonalMusicController::class, 'index'], ['admin']);
+    $r->post('/admin/seasonal-music', [\App\Controllers\SeasonalMusicController::class, 'upload'], ['admin']);
+    $r->post('/admin/seasonal-music/{id}/delete', [\App\Controllers\SeasonalMusicController::class, 'delete'], ['admin']);
     $r->get('/admin/analytics/chart', [\App\Controllers\AdminOrdersController::class, 'chart'], ['auth']);
     $r->get('/admin/export/orders', [\App\Controllers\AdminOrdersController::class, 'export'], ['auth']);
     $r->get('/admin/orders', [\App\Controllers\AdminOrdersController::class, 'index'], ['auth']);

@@ -33,8 +33,9 @@ does not verify that schedule or test restores. Downloads are compressed but not
 
 ## Seasonal prices and music
 
-Run `php bin/migrate.php` on the intended database before using seasonal prices or USSD
-orders. On **My Prices**, administrators can save separate Christmas, New Year and New
+Run `php bin/migrate.php` on the intended database before serving the updated site;
+seasonal music, seasonal prices and USSD orders require its tables. On **My Prices**,
+administrators can save separate Christmas, New Year and New
 Month agent, API and customer prices and manually enable one season. Empty fields use
 regular prices; turning seasonal pricing off restores regular prices without changing
 them. Provider/base costs and agent-owned selling prices are not overwritten. Seasonal
@@ -47,9 +48,14 @@ created. Agent sellers receive their margin when delivery is confirmed. If
 delivery is subsequently reversed, the margin is reversed too, which can make a
 commission balance negative if it was already withdrawn.
 
-The seasonal music widget loads a YouTube player only when opened. Playback depends on
-YouTube availability, embedding permissions and region; the widget links to YouTube if
-embedding is unavailable. No music files are bundled with the application.
+Admins can upload and remove MP3s under **Seasonal music** on the dashboard. Upload
+at least five tracks per season to build each playlist. Only upload recordings you
+have permission to host and publicly play. Files are publicly accessible and stored
+in `public/uploads/seasonal-music`; include them in backups and deployments.
+The host needs PHP's `fileinfo` extension and upload/post limits large enough for
+the chosen files (the application limit is 20 MB per track). The music player
+appears when the active visual season has tracks, and playback begins only on request.
+No recordings are bundled.
 
 ## Layout
 

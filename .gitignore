@@ -11,3 +11,4 @@ storage/*.lock
 storage/*.out
 storage/*.txt
 storage/*.err
+public/uploads/seasonal-music/
