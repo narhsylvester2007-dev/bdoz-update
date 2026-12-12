@@ -31,6 +31,10 @@ the public website. Backups are not scheduled by the application: configure the 
 cron/task scheduler to run `php /path/to/bin/backup.php` at the desired interval. The backup page
 does not verify that schedule or test restores. Downloads are compressed but not encrypted.
 
+For Frog SMS, configure `WIGAL_USERNAME`, `WIGAL_API_KEY`, and an approved
+`WIGAL_SENDER_ID` privately on the server. An accepted response means the message
+was queued, not necessarily delivered.
+
 ## Seasonal prices and music
 
 Run `php bin/migrate.php` on the intended database before serving the updated site;

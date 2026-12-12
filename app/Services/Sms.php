@@ -19,6 +19,7 @@ final class Sms
         if (!$key || !$username) return ['status'=>'error','message'=>'WIGAL_API_KEY or WIGAL_USERNAME not configured'];
         $phone=trim($phone); if (str_starts_with($phone,'233') && strlen($phone)===12) $phone='0'.substr($phone,3);
         [$status,$data,$error]=SmsHttp::request((string)Env::get('WIGAL_BASE_URL','https://frogapi.wigal.com.gh/api/v3/sms/send'),['API-KEY: '.$key,'USERNAME: '.$username],['senderid'=>Env::get('WIGAL_SENDER_ID','BestData'),'destinations'=>[['destination'=>$phone,'msgid'=>strtoupper(bin2hex(random_bytes(6)))]],'message'=>$message,'smstype'=>'text']);
+        if ($status < 200 || $status >= 300) return ['status'=>'error','message'=>$error ?: ($data['message'] ?? 'Wigal SMS returned HTTP '.$status)];
         return in_array(strtoupper((string)($data['status'] ?? '')),['ACCEPTD','ACCEPTED','SUCCESS'],true)?['status'=>'success']:['status'=>'error','message'=>$data['message'] ?? ($error ?: 'Failed')];
     }
     public static function confirmationMessage(string $network,string $volume,string $recipient,string $reference,string $agentSlug=''): string
