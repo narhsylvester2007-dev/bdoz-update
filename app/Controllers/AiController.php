@@ -23,7 +23,7 @@ final class AiController
 
     public function index(Request $request): Response
     {
-        return view('dashboard/ai_chat', ['pageTitle'=>'AI Assistant','active'=>'ai.index']);
+        return view('dashboard/ai_chat', ['pageTitle'=>'AI Assistant','active'=>'ai.index'], 'layouts/dashboard');
     }
 
     public function reset(Request $request): Response

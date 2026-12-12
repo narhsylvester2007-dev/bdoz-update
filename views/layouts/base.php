@@ -22,7 +22,7 @@
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.1/dist/umd/lucide.min.js" defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="<?= e(\App\Core\Settings::color('brand_primary')) ?>">
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/static/logo.png">
     <link rel="shortcut icon" type="image/png" href="/static/logo.png">
@@ -309,7 +309,7 @@
         }
     </style>
     <?php include BASE_PATH . '/views/public/rounded_rectangles.php'; ?>
-    <link rel="stylesheet" href="/assets/site-theme.css?v=8">
+    <link rel="stylesheet" href="/assets/site-theme.css?v=9">
 </head>
 <body class="min-h-screen <?= e($bodyClass ?? '') ?>" data-seasonal-theme="<?= e($seasonal_theme ?? 'off') ?>">
     <?php include BASE_PATH . '/views/partials/_seasonal_effects.php'; ?>

@@ -79,3 +79,10 @@ parameterless GET routes for server errors. It does not verify complete route
 coverage, successful page rendering, POST flows, or external integrations.
 The polling endpoint returns HTTP 503 when neither `POLL_SECRET` nor
 `ELSBEE_API_KEY` is configured; the smoke test uses a test-only polling secret.
+
+The PHP storefront application page supports applications and shop branding;
+shop-agent membership management is not yet available there. The admin order
+health lookup shows stored statuses, not live provider checks. SMS broadcasts
+target approved agents and subagents, and are queued for the order poller;
+provider acceptance is not proof of delivery. Use `php tests\admin_tools.php`
+to verify these routes and workflows against a temporary SQLite database.

@@ -25,6 +25,10 @@ return function (Router $r): void {
     $r->post('/admin/orders/set-status', [\App\Controllers\AdminOrdersController::class, 'setStatus'], ['auth']);
     $r->post('/admin/delete-user/{user_id}', [AdminController::class, 'deleteUser'], ['auth']);
     $r->any('/admin/broadcast', [\App\Controllers\AdminBroadcastController::class, 'index'], ['auth']);
+    $r->any('/admin/broadcast-sms', [\App\Controllers\AdminToolsController::class, 'sms'], ['admin']);
+    $r->post('/admin/broadcast-sms/{broadcast_id}/cancel', [\App\Controllers\AdminToolsController::class, 'cancelSms'], ['admin']);
+    $r->any('/admin/storefront-applications', [\App\Controllers\AdminToolsController::class, 'applications'], ['admin']);
+    $r->get('/admin/order-health', [\App\Controllers\AdminToolsController::class, 'orderHealth'], ['admin']);
     $r->any('/admin/promo-codes', [\App\Controllers\AdminPromoController::class, 'index'], ['auth']);
     $r->post('/admin/promo-codes/reward', [\App\Controllers\AdminPromoController::class, 'reward'], ['auth']);
     $r->get('/admin/users', [AdminController::class, 'users'], ['admin']);

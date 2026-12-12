@@ -1,16 +1,16 @@
 :root {
-    --ui-ink: #0f172a;
+    --ui-ink: color-mix(in srgb, var(--c-text, #e5e7eb) 10%, #0f172a);
     --ui-muted: #64748b;
     --ui-line: #d6e2f3;
-    --ui-panel: rgba(255, 255, 255, .96);
+    --ui-panel: color-mix(in srgb, var(--c-surface, #111a2e) 3%, white);
     --ui-shadow: 0 18px 42px rgba(37, 99, 235, .09), 0 3px 10px rgba(15, 23, 42, .045);
 }
 
 body:not([data-shop-style]) {
     background:
-        radial-gradient(ellipse at 5% 10%, rgba(59, 130, 246, .13), transparent 30%),
-        radial-gradient(ellipse at 92% 8%, rgba(139, 92, 246, .11), transparent 28%),
-        linear-gradient(135deg, #f1f6ff 0%, #f8fbff 48%, #f6f3ff 100%) !important;
+        radial-gradient(ellipse at 5% 10%, color-mix(in srgb, var(--c-primary) 13%, transparent), transparent 30%),
+        radial-gradient(ellipse at 92% 8%, color-mix(in srgb, var(--c-accent) 11%, transparent), transparent 28%),
+        linear-gradient(135deg, color-mix(in srgb, var(--c-bg) 5%, white), #fff) !important;
     color: var(--ui-ink);
     font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -81,8 +81,8 @@ body:not([data-shop-style]) .bdoz-dashboard main h2 {
 }
 
 body:not([data-shop-style]) #sidebar nav a.bg-blue-600 {
-    background: linear-gradient(120deg, #2563eb, #4f46e5) !important;
-    box-shadow: 0 8px 20px rgba(79, 70, 229, .28);
+    background: linear-gradient(120deg, var(--c-primary), color-mix(in srgb, var(--c-primary) 70%, #111827)) !important;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--c-primary) 28%, transparent);
 }
 
 body:not([data-shop-style]) #sidebar nav a:not([href="#"]):hover {
@@ -210,8 +210,8 @@ html.dark body:not([data-shop-style]) main table th {
 
 .bdoz-dashboard #sidebar {
     background:
-        radial-gradient(ellipse at 15% 0%, rgba(59, 130, 246, .16), transparent 38%),
-        linear-gradient(180deg, #0b1224 0%, #111b36 55%, #0b1224 100%);
+        radial-gradient(ellipse at 15% 0%, color-mix(in srgb, var(--c-primary) 18%, transparent), transparent 38%),
+        linear-gradient(180deg, color-mix(in srgb, var(--c-bg) 25%, #0b1224), color-mix(in srgb, var(--c-surface) 25%, #111b36));
     border-right-color: rgba(129, 140, 248, .2);
     box-shadow: 12px 0 36px rgba(15, 23, 42, .12);
 }
@@ -240,8 +240,8 @@ html.dark body:not([data-shop-style]) main table th {
 
 .bdoz-dashboard #sidebar nav > a.bg-blue-600 {
     border-color: rgba(191, 219, 254, .22);
-    background: linear-gradient(120deg, var(--c-primary, #2563eb), color-mix(in srgb, var(--c-primary, #2563eb) 58%, #8b5cf6)) !important;
-    box-shadow: 0 10px 24px rgba(79, 70, 229, .3);
+    background: linear-gradient(120deg, var(--c-primary, #2563eb), color-mix(in srgb, var(--c-primary, #2563eb) 70%, #111827)) !important;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--c-primary) 30%, transparent);
 }
 
 .bdoz-dashboard .bdoz-topbar {
@@ -347,8 +347,8 @@ html.dark body:not([data-shop-style]) main table th {
 
 html.dark .bdoz-dashboard #sidebar {
     background:
-        radial-gradient(ellipse at 15% 0%, rgba(59, 130, 246, .16), transparent 38%),
-        linear-gradient(180deg, #0b1224 0%, #111b36 55%, #0b1224 100%) !important;
+        radial-gradient(ellipse at 15% 0%, color-mix(in srgb, var(--c-primary) 18%, transparent), transparent 38%),
+        linear-gradient(180deg, color-mix(in srgb, var(--c-bg) 25%, #0b1224), color-mix(in srgb, var(--c-surface) 25%, #111b36)) !important;
     border-right-color: rgba(129, 140, 248, .2) !important;
 }
 
