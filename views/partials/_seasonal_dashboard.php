@@ -16,19 +16,11 @@
     .seasonal-eyebrow { margin:0 0 5px;color:#fff;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85; }
     .seasonal-title { margin:0;color:#fff;font-size:clamp(20px,4vw,27px);font-weight:800;line-height:1.15; }
     .seasonal-message { margin:6px 0 0;color:#fff;font-size:13px;line-height:1.5;opacity:.9; }
-    .seasonal-confetti { position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8500; }
-    .seasonal-confetti span { position:absolute;top:-20px;width:8px;height:13px;border-radius:2px;background:#f5ce66;opacity:.32;animation:confetti-fall linear infinite; }
-    .seasonal-confetti span:nth-child(3n) { background:#fff; }
-    .seasonal-confetti span:nth-child(3n + 1) { background:#ff8c9a; }
-    @keyframes confetti-fall { from { transform:translateY(0) rotate(0deg); } to { transform:translateY(calc(100vh + 30px)) rotate(540deg); } }
     @keyframes seasonal-float { 50% { transform:translateY(-4px) rotate(4deg); } }
     @media (max-width:480px) { .seasonal-banner { padding:18px;gap:12px; } .seasonal-icon { flex-basis:42px;width:42px;height:42px;font-size:22px; } }
-    @media (prefers-reduced-motion:reduce) { .seasonal-icon { animation:none; } .seasonal-confetti { display:none; } }
+    @media (prefers-reduced-motion:reduce) { .seasonal-icon { animation:none; } }
 </style>
 <?php if (!empty($seasonal_storefront_style)) include __DIR__ . '/_seasonal_storefront_style.php'; ?>
-<div class="seasonal-confetti" aria-hidden="true">
-    <?php for ($i=0; $i<24; $i++): ?><span style="left:<?= ($i * 43) % 100 ?>%;animation-duration:<?= 6 + ($i % 5) ?>s;animation-delay:-<?= ($i * 7) % 10 ?>s"></span><?php endfor ?>
-</div>
 <section class="seasonal-banner <?= $seasonal_theme === 'christmas' ? 'christmas' : ($seasonal_theme === 'new_year' ? 'new-year' : 'new-month') ?><?php if (!empty($seasonal_storefront_style)): ?> storefront-seasonal<?php endif ?>" <?php if (!empty($seasonal_storefront_style)): ?>data-design="<?= e($seasonal_storefront_style['design']) ?>" style="--seasonal-color:<?= e($seasonal_storefront_style['color']) ?>;--seasonal-accent:<?= e($seasonal_storefront_style['accent']) ?>"<?php endif ?> aria-label="Seasonal greeting">
     <?php if (!empty($bdoz_seasonal_dashboard)): ?><div class="bdoz-seasonal-art" aria-hidden="true"><span><?= $seasonal_theme === 'christmas' ? '&#10052;' : '&#10024;' ?></span></div><?php endif ?>
     <span class="seasonal-icon" aria-hidden="true"><?= $seasonal_theme === 'christmas' ? '&#10052;' : '&#10024;' ?></span>

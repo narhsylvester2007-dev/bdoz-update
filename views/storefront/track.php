@@ -43,9 +43,10 @@
         <?php include __DIR__ . '/_delivery_style.php'; ?>
     </style>
     <?php include __DIR__ . '/_rounded.php'; ?>
-    <link rel="stylesheet" href="/assets/site-theme.css?v=6">
+    <link rel="stylesheet" href="/assets/site-theme.css?v=8">
 </head>
-<body data-shop-style="<?= e($storefront['theme_style'] ?: 'dark') ?>">
+<body data-shop-style="<?= e($storefront['theme_style'] ?: 'dark') ?>" data-seasonal-theme="<?= e($seasonal_theme ?? 'off') ?>">
+<?php include BASE_PATH . '/views/partials/_seasonal_effects.php'; ?>
 <header><div class="nav"><a class="brand" href="/"><span class="mark"><?php if (!empty($storefront['logo_data'])): ?><img class="brand-image" src="/storefront-assets/logo" alt=""><?php else: ?><?= e(mb_strtoupper(mb_substr($storefront['name'], 0, 1))) ?><?php endif ?></span><?= e($storefront['name']) ?></a><a href="/" class="back">Shop home</a></div></header>
 <main>
     <section class="panel">

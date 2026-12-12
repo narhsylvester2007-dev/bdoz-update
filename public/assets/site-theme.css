@@ -597,3 +597,130 @@ body[data-shop-style] textarea:focus {
         box-shadow: 0 16px 40px color-mix(in srgb, var(--primary, #0ea5e9) 10%, transparent), 0 4px 14px rgba(2, 6, 23, .1);
     }
 }
+
+body:not([data-shop-style])[data-seasonal-theme="christmas"] {
+    background:
+        radial-gradient(ellipse at 7% 8%, rgba(22, 163, 74, .11), transparent 30%),
+        radial-gradient(ellipse at 93% 8%, rgba(220, 38, 38, .09), transparent 28%),
+        linear-gradient(135deg, #f3faf6 0%, #f8fbff 48%, #fff6f6 100%) !important;
+}
+
+body:not([data-shop-style])[data-seasonal-theme="new_month"] {
+    background:
+        radial-gradient(ellipse at 7% 8%, rgba(124, 92, 216, .13), transparent 30%),
+        radial-gradient(ellipse at 93% 8%, rgba(168, 85, 247, .1), transparent 28%),
+        linear-gradient(135deg, #f5f3ff 0%, #f8fbff 52%, #faf5ff 100%) !important;
+}
+
+body:not([data-shop-style])[data-seasonal-theme="new_year"] {
+    background:
+        radial-gradient(ellipse at 7% 8%, rgba(59, 130, 246, .14), transparent 30%),
+        radial-gradient(ellipse at 93% 8%, rgba(217, 153, 43, .12), transparent 28%),
+        linear-gradient(135deg, #f2f6ff 0%, #f9fbff 52%, #fffaf0 100%) !important;
+}
+
+html.dark body:not([data-shop-style])[data-seasonal-theme="christmas"] {
+    background:
+        radial-gradient(ellipse at 7% 8%, rgba(22, 163, 74, .17), transparent 30%),
+        radial-gradient(ellipse at 93% 8%, rgba(220, 38, 38, .15), transparent 28%),
+        linear-gradient(135deg, #0c211f 0%, #111a31 52%, #211522 100%) !important;
+}
+
+html.dark body:not([data-shop-style])[data-seasonal-theme="new_month"] {
+    background:
+        radial-gradient(ellipse at 7% 8%, rgba(124, 92, 216, .2), transparent 30%),
+        radial-gradient(ellipse at 93% 8%, rgba(168, 85, 247, .15), transparent 28%),
+        linear-gradient(135deg, #171633 0%, #111a31 52%, #24172c 100%) !important;
+}
+
+html.dark body:not([data-shop-style])[data-seasonal-theme="new_year"] {
+    background:
+        radial-gradient(ellipse at 7% 8%, rgba(59, 130, 246, .19), transparent 30%),
+        radial-gradient(ellipse at 93% 8%, rgba(217, 153, 43, .16), transparent 28%),
+        linear-gradient(135deg, #111b38 0%, #121a31 52%, #2a2119 100%) !important;
+}
+
+body[data-shop-style][data-seasonal-theme="christmas"] {
+    background-image:
+        radial-gradient(ellipse at 8% 0%, rgba(22, 163, 74, .16), transparent 35%),
+        radial-gradient(ellipse at 92% 10%, rgba(220, 38, 38, .14), transparent 32%) !important;
+}
+
+body[data-shop-style][data-seasonal-theme="new_month"] {
+    background-image:
+        radial-gradient(ellipse at 8% 0%, rgba(124, 92, 216, .18), transparent 35%),
+        radial-gradient(ellipse at 92% 10%, rgba(168, 85, 247, .14), transparent 32%) !important;
+}
+
+body[data-shop-style][data-seasonal-theme="new_year"] {
+    background-image:
+        radial-gradient(ellipse at 8% 0%, rgba(59, 130, 246, .18), transparent 35%),
+        radial-gradient(ellipse at 92% 10%, rgba(217, 153, 43, .16), transparent 32%) !important;
+}
+
+.seasonal-confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 8500;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.seasonal-confetti span {
+    position: absolute;
+    top: -20px;
+    width: 8px;
+    height: 13px;
+    border-radius: 2px;
+    background: #f5ce66;
+    opacity: .42;
+    animation: seasonal-fall linear infinite;
+}
+
+.seasonal-confetti span:nth-child(3n) {
+    background: #fff;
+}
+
+.seasonal-confetti span:nth-child(3n + 1) {
+    background: #ff8c9a;
+}
+
+body[data-seasonal-theme="christmas"] .seasonal-confetti span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, .72);
+    opacity: .72;
+    animation-name: seasonal-snowfall;
+}
+
+body[data-seasonal-theme="christmas"] .seasonal-confetti span:nth-child(4n) {
+    width: 3px;
+    height: 3px;
+    opacity: .48;
+}
+
+body[data-seasonal-theme="new_month"] .seasonal-confetti span {
+    background: #c4b5fd;
+    box-shadow: 0 0 10px rgba(167, 139, 250, .4);
+}
+
+body[data-seasonal-theme="new_year"] .seasonal-confetti span {
+    background: #f6d575;
+    box-shadow: 0 0 10px rgba(246, 213, 117, .4);
+}
+
+@keyframes seasonal-fall {
+    to { transform: translate3d(var(--seasonal-drift, 0px), calc(100vh + 30px), 0) rotate(540deg); }
+}
+
+@keyframes seasonal-snowfall {
+    to { transform: translate3d(var(--seasonal-drift, 0px), calc(100vh + 30px), 0) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .seasonal-confetti {
+        display: none !important;
+    }
+}

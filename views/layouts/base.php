@@ -309,9 +309,10 @@
         }
     </style>
     <?php include BASE_PATH . '/views/public/rounded_rectangles.php'; ?>
-    <link rel="stylesheet" href="/assets/site-theme.css?v=6">
+    <link rel="stylesheet" href="/assets/site-theme.css?v=8">
 </head>
-<body class="min-h-screen <?= e($bodyClass ?? '') ?>">
+<body class="min-h-screen <?= e($bodyClass ?? '') ?>" data-seasonal-theme="<?= e($seasonal_theme ?? 'off') ?>">
+    <?php include BASE_PATH . '/views/partials/_seasonal_effects.php'; ?>
     <!-- Orbs (desktop only via CSS) -->
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>

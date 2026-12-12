@@ -96,9 +96,10 @@
         <?php include __DIR__ . '/_theme.php'; ?>
     </style>
     <?php include __DIR__ . '/_rounded.php'; ?>
-    <link rel="stylesheet" href="/assets/site-theme.css?v=6">
+    <link rel="stylesheet" href="/assets/site-theme.css?v=8">
 </head>
-<body data-shop-style="<?= e($storefront['theme_style'] ?: 'dark') ?>" data-landing-design="<?= e($storefront['landing_design'] ?: 'aurora') ?>">
+<body data-shop-style="<?= e($storefront['theme_style'] ?: 'dark') ?>" data-landing-design="<?= e($storefront['landing_design'] ?: 'aurora') ?>" data-seasonal-theme="<?= e($seasonal_theme ?? 'off') ?>">
+<?php include BASE_PATH . '/views/partials/_seasonal_effects.php'; ?>
 <header class="nav">
     <div class="nav-inner">
         <a class="brand" href="/" aria-label="<?= e($storefront['name']) ?> home">

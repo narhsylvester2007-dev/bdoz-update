@@ -16,6 +16,14 @@ $colors = ['brand_primary' => 'Primary', 'brand_accent' => 'Accent', 'brand_bg' 
 <div class="branding-card"><h2>Live preview</h2><div class="branding-preview" id="branding-preview"><div class="branding-preview-card"><img id="preview-logo" alt=""><p><strong id="preview-name"></strong></p><p id="preview-tagline"></p><button type="button">Get started</button></div></div></div>
 <button type="submit" name="action" value="save">Save changes</button>
 </form>
+<form method="post" action="/admin/seasonal-theme" class="branding-card">
+<?= csrf_field() ?>
+<input type="hidden" name="form_token" value="<?= e($seasonal_theme_token ?? '') ?>">
+<h2>Season theme</h2>
+<p>Christmas (December 1–25) and New Year (December 26–January 3) follow the calendar until a theme is saved. Saving a theme without dates keeps it active continuously. Storefronts may use their own seasonal settings.</p>
+<?php include BASE_PATH . '/views/partials/_seasonal_controls.php'; ?>
+<button type="submit">Save seasonal theme</button>
+</form>
 <form method="post" onsubmit="return confirm('Reset branding to defaults?')" style="margin-top:1rem"><?= csrf_field() ?><button type="submit" name="action" value="reset" class="reset">Reset to defaults</button></form>
 </section>
 <script>

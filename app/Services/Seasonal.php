@@ -11,6 +11,14 @@ final class Seasonal
         return (bool) preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $value, $m)
             && (int) $m[1] > 0 && checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
     }
+    private static function defaultTheme(string $today): string
+    {
+        if (!self::date($today)) return 'off';
+        $month=(int) substr($today,5,2); $day=(int) substr($today,8,2);
+        if ($month===12 && $day<=25) return 'christmas';
+        if (($month===12 && $day>=26) || ($month===1 && $day<=3)) return 'new_year';
+        return 'off';
+    }
     public static function validateSettings(array $form): array
     {
         $theme = (string) ($form['theme'] ?? '');
@@ -33,9 +41,10 @@ final class Seasonal
     }
     public static function loadSettings(string $key, ?string $today = null): array
     {
-        $settings=['theme'=>Settings::get($key,'off'),'greeting'=>Settings::get($key.'_greeting'),'start_date'=>Settings::get($key.'_start'),'end_date'=>Settings::get($key.'_end')];
+        $today=$today ?? gmdate('Y-m-d');
+        $settings=['theme'=>Settings::get($key,self::defaultTheme($today)),'greeting'=>Settings::get($key.'_greeting'),'start_date'=>Settings::get($key.'_start'),'end_date'=>Settings::get($key.'_end')];
         try { self::validateSettings($settings); } catch (\InvalidArgumentException $e) { error_log('Invalid seasonal settings for '.$key.': '.$e->getMessage()); $settings['active_theme']='off'; return $settings; }
-        $active=$settings['theme']; $today=$today ?? gmdate('Y-m-d');
+        $active=$settings['theme'];
         if ($settings['start_date'] !== '' && ($today < $settings['start_date'] || $today > $settings['end_date'])) $active='off';
         $settings['active_theme']=$active; return $settings;
     }
