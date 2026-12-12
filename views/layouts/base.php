@@ -309,7 +309,7 @@
         }
     </style>
     <?php include BASE_PATH . '/views/public/rounded_rectangles.php'; ?>
-    <link rel="stylesheet" href="/assets/site-theme.css?v=1">
+    <link rel="stylesheet" href="/assets/site-theme.css?v=2">
 </head>
 <body class="min-h-screen <?= e($bodyClass ?? '') ?>">
     <!-- Orbs (desktop only via CSS) -->
