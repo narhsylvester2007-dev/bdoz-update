@@ -8,6 +8,7 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 use App\Core\{App, Auth, DB, Request, Session, Settings};
+use App\Services\ProviderHttp;
 
 function checkTool(bool $condition, string $message): void
 {
@@ -39,9 +40,30 @@ try {
     checkTool($app > 0 && DB::val('SELECT status FROM storefront_applications WHERE id=?', [$app]) === 'pending', 'agent can submit application');
     $request('POST','/storefront/application',$post($application));
     checkTool((int)DB::val('SELECT COUNT(*) FROM storefront_applications WHERE owner_id=?', [$agent]) === 1, 'duplicate pending applications denied');
-    foreach (['/admin/storefront-applications','/admin/order-health','/admin/broadcast-sms'] as $path) checkTool($request('GET', $path)->status === 403, "$path must deny agents");
+    foreach (['/admin/storefront-applications','/admin/storefront-preview','/admin/order-health','/admin/broadcast-sms','/api/provider-balances'] as $path) checkTool($request('GET', $path)->status === 403, "$path must deny agents");
+    checkTool(!str_contains($request('GET','/')->body,'Provider wallet balances'),'Agents must not see provider balances');
     Auth::login(DB::one('SELECT * FROM users WHERE id=?', [$admin]));
     foreach (['/admin/storefront-applications','/admin/order-health','/admin/broadcast-sms'] as $path) checkTool($request('GET', $path)->status === 200, "$path must load for admins");
+    $home=$request('GET','/admin/storefront-preview');
+    $track=$request('GET','/admin/storefront-preview',[],['page'=>'track']);
+    checkTool($home->status===200 && str_contains($home->body,'Sample preview') && str_contains($home->body,'Stay connected') && str_contains($home->body,'<div inert>'),'Safe storefront home preview');
+    checkTool($track->status===200 && str_contains($track->body,'Track your order') && str_contains($track->body,'<div inert>'),'Safe storefront tracking preview');
+    checkTool($request('GET','/admin/storefront-preview',[],['page'=>'invalid'])->status===404,'Unknown preview denied');
+    foreach (['ELSBEE','DATAMART','DATABOSSHUB','BROWNDATAHUB','DATASIKA'] as $provider) {
+        putenv($provider.'_API_KEY=test');
+        putenv($provider.'_BASE_URL=https://'.strtolower($provider).'.example.test');
+    }
+    ProviderHttp::$transport=static function(string $method,string $url): array {
+        if (str_contains($url,'elsbee.example.test')) return [200,['success'=>true,'balance'=>0],null];
+        if (str_contains($url,'datamart.example.test')) return [200,['status'=>'success','data'=>['balance'=>'12.50']],null];
+        if (str_contains($url,'databosshub.example.test')) return [200,['status'=>'success','data'=>[]],null];
+        if (str_contains($url,'browndatahub.example.test')) return [503,['status'=>'success','data'=>['balance'=>99]],null];
+        return [200,['balance'=>42.75],null];
+    };
+    $balances=json_decode($request('GET','/api/provider-balances')->body,true);
+    checkTool($balances['elsbee']===0 && $balances['datamart']===12.5 && $balances['databosshub']===null && $balances['browndatahub']===null && $balances['datasika']===42.75,'Provider balances distinguish zero, valid and invalid responses');
+    checkTool(str_contains($request('GET','/')->body,'Provider wallet balances'),'Admin dashboard shows provider balances');
+    ProviderHttp::$transport=null;
     $request('POST','/admin/storefront-applications',$post(['application_id'=>$app,'decision'=>'approve']));
     checkTool(DB::val('SELECT status FROM storefront_applications WHERE id=?', [$app]) === 'approved', 'approval must update application');
     checkTool(DB::val('SELECT status FROM storefronts WHERE application_id=?', [$app]) === 'pending_setup', 'approval must create pending storefront');

@@ -17,8 +17,15 @@ final class DashboardController
         if (!Auth::isAdmin()) return Response::json(['error'=>'Unauthorized'],403);
         $balances=[];
         foreach (['elsbee','datamart','databosshub','browndatahub','datasika'] as $name) {
-            try { $result=\App\Services\Provider::getBalance($name); $balances[$name]=($result['status'] ?? '')==='success' ? ($result['data']['balance'] ?? null) : null; }
-            catch (\Throwable) { $balances[$name]=null; }
+            try {
+                $result=\App\Services\Provider::getBalance($name);
+                $balance=$result['data']['balance'] ?? null;
+                $balances[$name]=($result['status'] ?? '')==='success' && is_numeric($balance) && is_finite((float)$balance) ? (float)$balance : null;
+                if ($balances[$name] === null && !str_ends_with((string)($result['message'] ?? ''), 'API_KEY not configured')) error_log('Provider balance unavailable: '.$name);
+            } catch (\Throwable $e) {
+                error_log('Provider balance request failed: '.$name.' ('.get_class($e).')');
+                $balances[$name]=null;
+            }
         }
         return $balances;
     }

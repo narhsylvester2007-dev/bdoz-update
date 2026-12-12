@@ -7,6 +7,16 @@ use App\Services\{Paystack, SmsBroadcast};
 
 final class AdminToolsController
 {
+    public function storefrontPreview(Request $req): Response
+    {
+        $page=$req->str('page','home');
+        if (!in_array($page,['home','track'],true)) return Response::text('Preview not found',404);
+        $shop=['id'=>0,'name'=>'Sample Data Shop','primary_color'=>'#0ea5e9','accent_color'=>'#0f1117','background_color'=>'#0f1117','theme_style'=>'dark','landing_design'=>'aurora','logo_data'=>null,'logo_mime'=>null,'status'=>'active','tagline'=>'Your data, delivered','landing_title'=>'Stay connected. Choose your plan.','landing_subtitle'=>'Sample Data Shop makes buying data bundles simple.','description'=>'','contact_email'=>'','whatsapp_number'=>''];
+        $data=['storefront'=>$shop,'preview'=>true];
+        if ($page==='track') return view('storefront/track',$data+['reference'=>'','error'=>null,'order'=>null,'delivery_events'=>[]],null);
+        return view('storefront/home',$data+['owner_purchase_url'=>'#','is_owner'=>false,'advertisements'=>[]],null);
+    }
+
     public function applications(Request $req): Response
     {
         if ($req->method === 'POST') {

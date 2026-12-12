@@ -99,6 +99,7 @@
     <link rel="stylesheet" href="/assets/site-theme.css?v=9">
 </head>
 <body data-shop-style="<?= e($storefront['theme_style'] ?: 'dark') ?>" data-landing-design="<?= e($storefront['landing_design'] ?: 'aurora') ?>" data-seasonal-theme="<?= e($seasonal_theme ?? 'off') ?>">
+<?php if (!empty($preview)): include __DIR__ . '/_preview_bar.php'; ?><div inert><?php endif ?>
 <?php include BASE_PATH . '/views/partials/_seasonal_effects.php'; ?>
 <header class="nav">
     <div class="nav-inner">
@@ -211,5 +212,6 @@
 </main>
 <footer><?= e($storefront['name']) ?></footer>
 <?php include BASE_PATH . '/views/partials/_christmas_music.php'; ?>
+<?php if (!empty($preview)): ?></div><?php endif ?>
 </body>
 </html>

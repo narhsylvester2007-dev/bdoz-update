@@ -46,6 +46,6 @@ final class DataSika
     }
     public static function getBalance(): array
     {
-        [$http,$data,$error]=self::request('GET','api-wallet',null,10); if ($error) return ['status'=>'error','message'=>$error]; if (!is_array($data)) return ['status'=>'error','message'=>'Invalid DataSika response']; if ($http>=400) return ['status'=>'error','message'=>$data['message'] ?? $data['error'] ?? "DataSika HTTP $http"]; $inner=is_array($data['data'] ?? null) ? $data['data'] : $data; if (!is_numeric($inner['balance'] ?? null)) return ['status'=>'error','message'=>'DataSika wallet response has no valid balance']; return ['status'=>'success','data'=>['balance'=>(float)$inner['balance']]];
+        [$http,$data,$error]=self::request('GET','api-wallet',null,10); if ($error) return ['status'=>'error','message'=>$error]; if (!is_array($data)) return ['status'=>'error','message'=>'Invalid DataSika response']; if ($http<200 || $http>=300) return ['status'=>'error','message'=>"DataSika HTTP $http"]; $inner=is_array($data['data'] ?? null) ? $data['data'] : $data; if (!is_numeric($inner['balance'] ?? null) || !is_finite((float)$inner['balance'])) return ['status'=>'error','message'=>'DataSika wallet response has no valid balance']; return ['status'=>'success','data'=>['balance'=>(float)$inner['balance']]];
     }
 }

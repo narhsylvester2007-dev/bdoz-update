@@ -28,7 +28,7 @@ final class DataBossHub
     }
     public static function getBalance(): array
     {
-        [$http,$data,$error]=self::request('GET','/balance',null,10); if ($error) return ['status'=>'error','message'=>$error]; if (!is_array($data) || ($data['status'] ?? '')!=='success') return ['status'=>'error','message'=>self::error($data)]; return ['status'=>'success','data'=>['balance'=>(float)($data['data']['balance'] ?? 0)]];
+        [$http,$data,$error]=self::request('GET','/balance',null,10); if ($error) return ['status'=>'error','message'=>$error]; $balance=$data['data']['balance'] ?? null; if ($http<200 || $http>=300 || !is_array($data) || ($data['status'] ?? '')!=='success' || !is_numeric($balance) || !is_finite((float)$balance)) return ['status'=>'error','message'=>'Invalid balance response']; return ['status'=>'success','data'=>['balance'=>(float)$balance]];
     }
     public static function getOrderStatus(string $reference): array
     {

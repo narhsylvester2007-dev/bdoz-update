@@ -56,7 +56,8 @@ final class ElsBee
         [$http,$data,$error]=self::request('GET','/api/balance',null,10);
         if ($error) return ['status'=>'error','message'=>$error];
         if (!is_array($data)) return ['status'=>'error','message'=>'Invalid JSON response'];
-        if (($data['success'] ?? false) || ($data['status'] ?? '') === 'success') return ['status'=>'success','data'=>['balance'=>(float) ($data['balance'] ?? $data['data']['balance'] ?? 0)]];
+        $balance=$data['balance'] ?? $data['data']['balance'] ?? null;
+        if ($http >= 200 && $http < 300 && (($data['success'] ?? false) || ($data['status'] ?? '') === 'success') && is_numeric($balance) && is_finite((float)$balance)) return ['status'=>'success','data'=>['balance'=>(float)$balance]];
         return ['status'=>'error','message'=>$data['message'] ?? 'Failed'];
     }
     public static function getOrderStatus(string $id): array

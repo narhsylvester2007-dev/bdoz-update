@@ -110,3 +110,9 @@ health lookup shows stored statuses, not live provider checks. SMS broadcasts
 target approved agents and subagents, and are queued for the order poller;
 provider acceptance is not proof of delivery. Use `php tests\admin_tools.php`
 to verify these routes and workflows against a temporary SQLite database.
+
+Admins can view sample storefront home and tracking designs from Storefront
+Applications. The preview does not create a shop or accept orders; live shop
+checkout and tracking routes are not yet implemented. Provider wallet balances
+are shown on the admin dashboard when the corresponding provider API credentials
+and connection are working; an unavailable balance is not treated as zero.

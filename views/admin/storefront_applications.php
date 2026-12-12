@@ -1,5 +1,5 @@
 <div class="space-y-5">
-  <div><h1 class="text-2xl font-bold">Storefront Applications</h1><p class="text-slate-500">Review applications and manage storefront availability.</p></div>
+  <div><h1 class="text-2xl font-bold">Storefront Applications</h1><p class="text-slate-500">Review applications and manage storefront availability.</p><a class="inline-block mt-3 bg-blue-600 text-white rounded-xl px-4 py-2 font-semibold" href="/admin/storefront-preview">Preview storefront designs</a></div>
   <?php if (!$applications): ?><div class="bg-white rounded-2xl p-6">No storefront applications found.</div><?php endif ?>
   <?php foreach ($applications as $app): ?>
     <article class="bg-white rounded-2xl p-6 space-y-3">
