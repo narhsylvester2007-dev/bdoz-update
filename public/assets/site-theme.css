@@ -497,3 +497,103 @@ body[data-shop-style="light"] .order-status-card {
         transition-duration: .01ms !important;
     }
 }
+
+body:not([data-shop-style]) h1 {
+    letter-spacing: -.04em;
+}
+
+body:not([data-shop-style]) h2,
+body:not([data-shop-style]) h3 {
+    letter-spacing: -.025em;
+}
+
+body:not([data-shop-style]) .bg-white.rounded-xl,
+body:not([data-shop-style]) .bg-white.rounded-2xl,
+body:not([data-shop-style]) .bg-white.rounded-3xl {
+    border-color: rgba(191, 219, 254, .7);
+    box-shadow: 0 16px 38px rgba(37, 99, 235, .07), 0 3px 10px rgba(15, 23, 42, .04);
+}
+
+body:not([data-shop-style]) main .bg-blue-600.rounded-2xl {
+    background: linear-gradient(135deg, var(--c-primary, #2563eb), color-mix(in srgb, var(--c-primary, #2563eb) 58%, #8b5cf6)) !important;
+    box-shadow: 0 16px 34px color-mix(in srgb, var(--c-primary, #2563eb) 25%, transparent);
+}
+
+body:not([data-shop-style]) #verifyNumberBtn {
+    border: 1px solid color-mix(in srgb, var(--c-primary, #2563eb) 24%, white);
+    background: color-mix(in srgb, var(--c-primary, #2563eb) 9%, white) !important;
+    color: var(--c-primary, #2563eb) !important;
+}
+
+body:not([data-shop-style]) #verifyNumberBtn:hover {
+    background: color-mix(in srgb, var(--c-primary, #2563eb) 15%, white) !important;
+    transform: translateY(-1px);
+}
+
+html.dark body:not([data-shop-style]) .bg-white.rounded-xl,
+html.dark body:not([data-shop-style]) .bg-white.rounded-2xl,
+html.dark body:not([data-shop-style]) .bg-white.rounded-3xl {
+    border-color: rgba(129, 140, 248, .24);
+    background: linear-gradient(150deg, #1e293b, #17223b) !important;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, .24), 0 0 22px rgba(79, 70, 229, .06);
+}
+
+html.dark body:not([data-shop-style]) #verifyNumberBtn {
+    border-color: rgba(129, 140, 248, .35);
+    background: rgba(99, 102, 241, .14) !important;
+    color: #bfdbfe !important;
+}
+
+body[data-shop-style] .nav {
+    border-bottom-color: color-mix(in srgb, var(--shop-accent, #0f172a) 78%, white);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--primary, #0ea5e9) 12%, transparent), 0 4px 14px rgba(2, 6, 23, .12);
+    backdrop-filter: blur(16px);
+}
+
+body[data-shop-style] .hero {
+    border-color: color-mix(in srgb, var(--primary, #0ea5e9) 28%, #64748b);
+    box-shadow: 0 26px 76px color-mix(in srgb, var(--primary, #0ea5e9) 13%, transparent), 0 10px 28px rgba(2, 6, 23, .12);
+}
+
+body[data-shop-style] .panel,
+body[data-shop-style] .agent-card,
+body[data-shop-style] .feature,
+body[data-shop-style] .how-card,
+body[data-shop-style] .faq-list details,
+body[data-shop-style] .order,
+body[data-shop-style] .order-card,
+body[data-shop-style] .order-status-card {
+    box-shadow: 0 16px 40px color-mix(in srgb, var(--primary, #0ea5e9) 8%, transparent), 0 4px 14px rgba(2, 6, 23, .1);
+}
+
+body[data-shop-style] .button:not(.secondary),
+body[data-shop-style] button:not(.secondary) {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--primary, #0ea5e9), color-mix(in srgb, var(--primary, #0ea5e9) 58%, #8b5cf6));
+    box-shadow: 0 10px 25px color-mix(in srgb, var(--primary, #0ea5e9) 28%, transparent);
+    text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+body[data-shop-style] .button:not(.secondary):hover,
+body[data-shop-style] button:not(.secondary):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 32px color-mix(in srgb, var(--primary, #0ea5e9) 36%, transparent);
+}
+
+body[data-shop-style] input:not([type="hidden"]):focus,
+body[data-shop-style] select:focus,
+body[data-shop-style] textarea:focus {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary, #0ea5e9) 18%, transparent);
+}
+
+@media (max-width: 640px) {
+    body[data-shop-style] .nav {
+        backdrop-filter: blur(12px);
+    }
+
+    body[data-shop-style] .hero,
+    body[data-shop-style] .panel {
+        box-shadow: 0 16px 40px color-mix(in srgb, var(--primary, #0ea5e9) 10%, transparent), 0 4px 14px rgba(2, 6, 23, .1);
+    }
+}
