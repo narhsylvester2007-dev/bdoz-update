@@ -1,4 +1,9 @@
-<section style="max-width:1000px;color:var(--c-text)">
+<style>
+.admin-backups { color: #1f2937; }
+html.dark .admin-backups { color: #f8fafc; }
+</style>
+
+<section class="admin-backups" style="max-width:1000px">
 <h1>Database Backups</h1>
 <p>These files are copies of the site database and may contain private customer information. Only download or store them where access is restricted.</p>
 <p>This page lists existing backups; it does not create them. To create backups automatically, configure a server scheduled task (cron) to run <code>php /path/to/bin/backup.php</code> every two hours. The application cannot confirm whether that task is configured or running. After a successful backup, files older than 30 days are deleted.</p>
