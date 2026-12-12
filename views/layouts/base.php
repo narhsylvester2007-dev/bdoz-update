@@ -309,7 +309,7 @@
         }
     </style>
     <?php include BASE_PATH . '/views/public/rounded_rectangles.php'; ?>
-    <link rel="stylesheet" href="/assets/site-theme.css?v=9">
+    <link rel="stylesheet" href="/assets/site-theme.css?v=10">
 </head>
 <body class="min-h-screen <?= e($bodyClass ?? '') ?>" data-seasonal-theme="<?= e($seasonal_theme ?? 'off') ?>">
     <?php include BASE_PATH . '/views/partials/_seasonal_effects.php'; ?>

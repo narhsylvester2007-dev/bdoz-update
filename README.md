@@ -48,7 +48,8 @@ created. Agent sellers receive their margin when delivery is confirmed. If
 delivery is subsequently reversed, the margin is reversed too, which can make a
 commission balance negative if it was already withdrawn.
 
-Admins can upload and remove MP3s under **Seasonal music** on the dashboard. Upload
+Admins can upload and remove MP3s under **Seasonal Music** in the admin sidebar
+or from **Branding & Theme**. Upload
 at least five tracks per season to build each playlist. Only upload recordings you
 have permission to host and publicly play. Files are publicly accessible and stored
 in `public/uploads/seasonal-music`; include them in backups and deployments.

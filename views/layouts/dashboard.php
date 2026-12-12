@@ -55,6 +55,7 @@ $paths = [
     'dashboard.admin_order_health' => '/admin/order-health',
     'dashboard.admin_bundle_status' => '/admin/bundle-status',
     'dashboard.admin_provider_settings' => '/admin/provider-settings',
+    'seasonal_music' => '/admin/seasonal-music',
     'support.admin_tickets' => '/admin/support',
     'support.admin_view_ticket' => '/admin/support',
     'notif.admin_announcements' => '/admin/announcements',
@@ -236,6 +237,9 @@ ob_start();
             <?php if ($role === 'admin'): ?>
             <div class="pt-4 pb-1 px-3 text-[10px] font-bold uppercase tracking-widest text-white/25">Admin</div>
             <a href="/admin/branding" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-white/10 hover:text-white"><i data-lucide="palette" class="w-4 h-4 shrink-0"></i><span>Branding</span></a>
+            <a href="/admin/seasonal-music" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all <?php if ($navActive('seasonal_music')): ?>bg-blue-600 text-white<?php else: ?>text-slate-400 hover:bg-white/10 hover:text-white<?php endif ?>">
+                <i data-lucide="music" class="w-4 h-4 shrink-0"></i><span>Seasonal Music</span>
+            </a>
             <a href="/admin/backups"
                 class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all
                 <?php if ($navActive('backup.list_backups_view')): ?>bg-blue-600 text-white<?php else: ?>text-slate-400 hover:bg-white/10 hover:text-white<?php endif ?>">

@@ -41,9 +41,12 @@ try {
     $request('POST','/storefront/application',$post($application));
     checkTool((int)DB::val('SELECT COUNT(*) FROM storefront_applications WHERE owner_id=?', [$agent]) === 1, 'duplicate pending applications denied');
     foreach (['/admin/storefront-applications','/admin/storefront-preview','/admin/seasonal-music','/admin/order-health','/admin/broadcast-sms','/api/provider-balances'] as $path) checkTool($request('GET', $path)->status === 403, "$path must deny agents");
-    checkTool(!str_contains($request('GET','/')->body,'Provider wallet balances'),'Agents must not see provider balances');
+    $agentDashboard=$request('GET','/')->body;
+    checkTool(!str_contains($agentDashboard,'Provider wallet balances'),'Agents must not see provider balances');
+    checkTool(!str_contains($agentDashboard,'href="/admin/seasonal-music"'),'Agents must not see seasonal music navigation');
     Auth::login(DB::one('SELECT * FROM users WHERE id=?', [$admin]));
     foreach (['/admin/storefront-applications','/admin/order-health','/admin/broadcast-sms'] as $path) checkTool($request('GET', $path)->status === 200, "$path must load for admins");
+    checkTool(str_contains($request('GET','/admin/branding')->body,'href="/admin/seasonal-music"'),'Branding page links to music uploads');
     $home=$request('GET','/admin/storefront-preview');
     $track=$request('GET','/admin/storefront-preview',[],['page'=>'track']);
     checkTool($home->status===200 && str_contains($home->body,'Sample preview') && str_contains($home->body,'Stay connected') && str_contains($home->body,'<div inert>'),'Safe storefront home preview');
@@ -72,6 +75,7 @@ try {
     Settings::set('dashboard_seasonal_theme','christmas');
     $dashboard=$request('GET','/')->body;
     checkTool(str_contains($dashboard,'Test Track 5') && !str_contains($dashboard,'Other Season') && str_contains($dashboard,'<audio controls'),'Five tracks render for the active season only');
+    checkTool(str_contains($dashboard,'<span>Seasonal Music</span>'),'Admin navigation links to seasonal music');
     checkTool(str_contains($dashboard,'Maintenance mode') && str_contains($dashboard,'Support widget') && str_contains($dashboard,'AI assistant widget'),'Admin dashboard includes site controls');
     $request('POST','/admin/widgets/support',$post([]));
     checkTool(Settings::get('widget_support_enabled')==='0','Support widget control works');

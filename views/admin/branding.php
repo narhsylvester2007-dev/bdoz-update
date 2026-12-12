@@ -26,6 +26,7 @@ html.dark .branding-page{background:#0f172a;color:#f1f5f9}html.dark .branding-ca
 <?php include BASE_PATH . '/views/partials/_seasonal_controls.php'; ?>
 <button type="submit">Save seasonal theme</button>
 </form>
+<div class="branding-card"><h2>Seasonal music</h2><p>Upload MP3 tracks for Christmas, New Year and New Month playlists.</p><a href="/admin/seasonal-music" style="display:inline-block;margin-top:.75rem;padding:.7rem 1rem;border-radius:8px;background:var(--c-primary);color:#fff;font-weight:700;text-decoration:none">Upload seasonal music</a></div>
 <form method="post" onsubmit="return confirm('Reset branding to defaults?')" style="margin-top:1rem"><?= csrf_field() ?><button type="submit" name="action" value="reset" class="reset">Reset to defaults</button></form>
 </section>
 <script>
