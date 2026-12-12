@@ -92,7 +92,8 @@ final class AiController
             $network=str_contains($text,'telecel')||str_contains($text,'vodafone')?'TEL':(str_contains($text,'mtn')?'MTN':'AT');
             $admin=DB::val("SELECT id FROM users WHERE role='admin' ORDER BY id LIMIT 1");
             $prices=$admin?DB::all("SELECT volume,price FROM bundle_prices WHERE owner_id=? AND network=? AND price_type='api' AND is_active=1 ORDER BY price",[$admin,$network]):[];
-            if(!$prices) $prices=$admin?DB::all("SELECT volume,price FROM bundle_prices WHERE owner_id=? AND network=? AND price_type='customer' AND is_active=1 ORDER BY price",[$admin,$network]):[];
+            $type='api'; if(!$prices) { $type='customer'; $prices=$admin?DB::all("SELECT volume,price FROM bundle_prices WHERE owner_id=? AND network=? AND price_type='customer' AND is_active=1 ORDER BY price",[$admin,$network]):[]; }
+            if ($admin) { foreach ($prices as &$price) $price['network']=$network; unset($price); $prices=\App\Services\SeasonalPrices::apply($prices,(int)$admin,$type); }
             if(!$prices) return $this->reply("No active $network bundle prices were found.",true,$message);
             $lines=array_map(static fn($p)=>"{$p['volume']}: GH₵".number_format((float)$p['price'],2),$prices);
             return $this->reply("$network bundle prices:\n".implode("\n",$lines),true,$message);

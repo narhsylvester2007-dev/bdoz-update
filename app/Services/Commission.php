@@ -8,8 +8,9 @@ final class Commission
 {
     public static function getPrice(int $ownerId, string $network, string $volume, string $type): ?float
     {
-        $price = DB::val('SELECT price FROM bundle_prices WHERE owner_id = ? AND network = ? AND volume = ? AND price_type = ? AND is_active = 1', [$ownerId, $network, $volume, $type]);
-        return $price === null ? null : (float) $price;
+        $row = DB::one('SELECT network,volume,price FROM bundle_prices WHERE owner_id = ? AND network = ? AND volume = ? AND price_type = ? AND is_active = 1', [$ownerId, $network, $volume, $type]);
+        if (!$row) return null;
+        return (float) SeasonalPrices::apply([$row], $ownerId, $type)[0]['price'];
     }
 
     public static function getCostForUser(array $user, string $network, string $volume): ?float
@@ -48,13 +49,13 @@ final class Commission
     /** Caller must hold a transaction and the relevant transaction row lock. */
     public static function creditSellerProfit(array $tx): void
     {
-        if (empty($tx['sold_by']) || !in_array($tx['payment_method'], ['paystack', 'moolre'], true)) return;
+        if (empty($tx['sold_by']) || (!in_array($tx['payment_method'], ['paystack', 'moolre'], true) && !($tx['payment_method']==='wallet' && $tx['price_type']==='ussd'))) return;
         $seller = DB::one('SELECT * FROM users WHERE id = ?' . (DB::driver() === 'mysql' ? ' FOR UPDATE' : ''), [$tx['sold_by']]);
         if (!$seller || !in_array($seller['role'], ['agent', 'subagent'], true)) return;
         if (DB::val('SELECT 1 FROM earnings WHERE user_id = ? AND transaction_id = ?', [$seller['id'], $tx['id']])) return;
         $profit = round((float) $tx['amount'] - (float) $tx['cost'], 2);
         if ($profit <= 0) return;
-        DB::exec('UPDATE wallets SET commission_balance = COALESCE(commission_balance, 0) + ?, updated_at = ? WHERE user_id = ?', [$profit, DB::now(), $seller['id']]);
+        if (!DB::exec('UPDATE wallets SET commission_balance = COALESCE(commission_balance, 0) + ?, updated_at = ? WHERE user_id = ?', [$profit, DB::now(), $seller['id']])) throw new \RuntimeException('Seller wallet not found.');
         DB::insert('earnings', ['user_id' => $seller['id'], 'transaction_id' => $tx['id'], 'amount' => $profit, 'created_at' => DB::now()]);
         self::maybePayReferralBonus($seller);
     }

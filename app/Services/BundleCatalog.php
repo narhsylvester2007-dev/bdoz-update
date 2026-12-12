@@ -8,6 +8,7 @@ final class BundleCatalog
     public static function forUser(array $user, string $type = 'customer'): array
     {
         $rows = DB::all('SELECT * FROM bundle_prices WHERE owner_id = ? AND price_type = ? AND is_active = 1 ORDER BY network', [$user['id'], $type]);
+        $rows = SeasonalPrices::apply($rows, (int)$user['id'], $type);
         $out=[];
         foreach ($rows as $row) {
             if (self::disabled($row['network'])) continue;

@@ -51,7 +51,8 @@ final class Storefront
         $admin = DB::val("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
         if (!$admin) return [];
         $costs = [];
-        foreach (DB::all("SELECT * FROM bundle_prices WHERE owner_id = ? AND price_type = 'api' AND is_active = 1 ORDER BY network, volume", [$admin]) as $row) {
+        $rows=DB::all("SELECT * FROM bundle_prices WHERE owner_id = ? AND price_type = 'api' AND is_active = 1 ORDER BY network, volume", [$admin]);
+        foreach (SeasonalPrices::apply($rows,(int)$admin,'api') as $row) {
             $network = strtoupper($row['network']);
             if (Settings::get('network_disabled_' . $network, '0') === '1') continue;
             $costs[$network][$row['volume']] ??= (float) $row['price'];

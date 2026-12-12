@@ -10,19 +10,34 @@ final class OrderController
     {
         return $user['role']==='admin' ? (int)(DB::val("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1") ?: $user['id']) : (int)$user['id'];
     }
+    private function walletBundles(array $user): array
+    {
+        $bundles=BundleCatalog::forUser($user);
+        foreach ($bundles as $network=>&$items) {
+            foreach ($items as $index=>&$item) {
+                $cost=Commission::getCostForUser($user,$network,$item['volume']);
+                if ($cost===null) unset($items[$index]);
+                else $item['price']=$cost;
+            }
+            unset($item);
+            $items=array_values($items);
+        }
+        unset($items);
+        return $bundles;
+    }
     public function index(Request $req): Response
     {
         $user=Auth::user(); $uid=$this->walletUser($user);
         $wallet=DB::one('SELECT * FROM wallets WHERE user_id = ?',[$uid]);
         $bundleUser=$user['role']==='admin' ? (DB::one('SELECT * FROM users WHERE id = ?',[$uid]) ?: $user) : $user;
-        $bundles=BundleCatalog::forUser($bundleUser);
+        $bundles=$this->walletBundles($bundleUser);
         $transactions=DB::all('SELECT * FROM transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT 10',[$uid]);
         $token='BDOZ_'.strtoupper(bin2hex(random_bytes(8))); Session::set('order_submit_reference',$token);
         return view('dashboard/index',['pageTitle'=>'Dashboard','active'=>'dashboard','user'=>$user,'wallet_balance'=>$wallet['balance'] ?? 0,'commission_balance'=>$wallet['commission_balance'] ?? 0,'total_orders_count'=>(int)DB::val('SELECT COUNT(*) FROM transactions WHERE user_id = ?',[$uid]),'total_earnings'=>DB::val('SELECT SUM(amount) FROM earnings WHERE user_id = ?',[$user['id']]) ?: 0,'bundles'=>$bundles,'transactions'=>$transactions,'order_token'=>$token,'delivery_card'=>(new TrackingController())->tracker($req)],'layouts/dashboard');
     }
     public function bulk(Request $req): Response
     {
-        $user=Auth::user(); $uid=$this->walletUser($user); $bundles=BundleCatalog::forUser($user); $results=null; $done=false;
+        $user=Auth::user(); $uid=$this->walletUser($user); $bundleUser=$user['role']==='admin' ? (DB::one('SELECT * FROM users WHERE id = ?',[$uid]) ?: $user) : $user; $bundles=$this->walletBundles($bundleUser); $results=null; $done=false;
         if ($req->method==='POST') {
             $network=strtoupper($req->str('network')); $volume=$req->str('volume');
             $numbers=array_values(array_filter(array_map('trim',preg_split('/[\r\n,]+/',(string)$req->input('numbers',''))),static fn($n)=>$n!==''));

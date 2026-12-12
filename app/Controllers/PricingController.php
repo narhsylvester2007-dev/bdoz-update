@@ -18,15 +18,54 @@ final class PricingController
         $u=Auth::user(); $owner=$this->owner($u); $types=$u['role']==='admin'?['base','agent','api','customer']:['customer']; $prices=[];
         foreach($types as $type) $prices[$type]=DB::all('SELECT * FROM bundle_prices WHERE owner_id=? AND price_type=? ORDER BY network,volume',[$owner,$type]);
         $admin=DB::val("SELECT id FROM users WHERE role='admin' ORDER BY id LIMIT 1"); $costs=[]; $all=[];
-        if ($admin && $u['role']!=='admin') foreach(DB::all("SELECT * FROM bundle_prices WHERE owner_id=? AND price_type='agent'",[$admin]) as $p) $costs[$p['network'].'_'.$p['volume']]=(float)$p['price'];
+        if ($admin && $u['role']!=='admin') foreach(\App\Services\SeasonalPrices::apply(DB::all("SELECT * FROM bundle_prices WHERE owner_id=? AND price_type='agent'",[$admin]),(int)$admin,'agent') as $p) $costs[$p['network'].'_'.$p['volume']]=(float)$p['price'];
         if ($u['role']==='admin' && $req->str('fetch_bundles')!=='') {
             foreach(['MTN','AT','TEL'] as $net) { $result=ElsBee::getBundles($net); foreach(($result['data']['bundles']??[]) as $b) { $id=trim((string)($b['plan_id']??$b['id']??''));$name=trim((string)($b['plan_name']??$b['name']??''));$plan=$id?:$name;if($plan!=='')$all[$net][]=['volume'=>$plan,'label'=>$name?:$id,'cost'=>(float)($b['price']??$b['amount']??0)]; } }
         } elseif ($admin) {
             $type=$u['role']==='admin'?'base':'agent';
-            foreach(DB::all('SELECT * FROM bundle_prices WHERE owner_id=? AND price_type=? AND is_active=1 ORDER BY network',[$admin,$type]) as $p) $all[$p['network']][]=['volume'=>$p['volume'],'label'=>$p['volume'],'cost'=>(float)$p['price']];
+            foreach(\App\Services\SeasonalPrices::apply(DB::all('SELECT * FROM bundle_prices WHERE owner_id=? AND price_type=? AND is_active=1 ORDER BY network',[$admin,$type]),(int)$admin,$type) as $p) $all[$p['network']][]=['volume'=>$p['volume'],'label'=>$p['volume'],'cost'=>(float)$p['price']];
             foreach($all as &$items) usort($items,static function($a,$b){ preg_match('/[\d.]+/',$a['volume'],$am);preg_match('/[\d.]+/',$b['volume'],$bm);return (float)($am[0]??0)<=>(float)($bm[0]??0); }); unset($items);
         }
-        return view('admin/prices',['pageTitle'=>'My Prices','active'=>'prices','prices'=>$prices,'price_types'=>$types,'networks'=>['MTN','AT','TEL'],'cost_prices'=>$costs,'all_bundles'=>$all,'user'=>$u],'layouts/dashboard');
+        $seasonal=[]; $selected=$req->str('season','christmas');
+        if ($u['role']==='admin') {
+            if (!in_array($selected,\App\Services\SeasonalPrices::SEASONS,true)) $selected='christmas';
+            foreach (DB::all('SELECT s.price_id,s.price FROM seasonal_bundle_prices s JOIN bundle_prices p ON p.id=s.price_id WHERE p.owner_id=? AND s.season=?',[$owner,$selected]) as $row) $seasonal[$row['price_id']]=$row['price'];
+        }
+        return view('admin/prices',['pageTitle'=>'My Prices','active'=>'prices','prices'=>$prices,'price_types'=>$types,'networks'=>['MTN','AT','TEL'],'cost_prices'=>$costs,'all_bundles'=>$all,'user'=>$u,'seasonal_prices'=>$seasonal,'selected_season'=>$selected,'active_season'=>\App\Services\SeasonalPrices::active()],'layouts/dashboard');
+    }
+    public function seasonal(Request $req): Response
+    {
+        $season=$req->str('season');
+        if (!in_array($season,\App\Services\SeasonalPrices::SEASONS,true)) return redirect('/prices','error','Choose a valid season.');
+        $action=$req->str('action');
+        if (!in_array($action,['save','enable','disable'],true)) return redirect('/prices','error','Choose a valid seasonal pricing action.');
+        $owner=$this->owner(Auth::user());
+        if ($action==='save') {
+            if ($req->str('prices_complete') !== '1') return redirect('/prices?season='.$season,'error','The submitted price list was incomplete. No prices were saved.');
+            $values=$req->post['seasonal_price'] ?? null;
+            if (!is_array($values)) return redirect('/prices?season='.$season,'error','No seasonal prices were submitted.');
+            $items=DB::all("SELECT id FROM bundle_prices WHERE owner_id=? AND price_type IN ('agent','api','customer')",[$owner]);
+            $allowed=array_fill_keys(array_map(static fn($row)=>(string)$row['id'],$items),true);
+            foreach ($values as $id=>$value) {
+                if (!isset($allowed[(string)$id]) || !is_string($value) || (trim($value)!=='' && (!preg_match('/^\d{1,9}(?:\.\d{1,2})?$/D',trim($value)) || (float)$value<=0))) return redirect('/prices?season='.$season,'error','Enter valid positive prices with at most two decimal places.');
+            }
+            DB::transaction(function () use ($values,$season,$req): void {
+                foreach ($values as $id=>$value) {
+                    $existing=DB::val('SELECT id FROM seasonal_bundle_prices WHERE price_id=? AND season=?',[(int)$id,$season]);
+                    if (trim($value)==='') { if ($existing) DB::exec('DELETE FROM seasonal_bundle_prices WHERE id=?',[$existing]); continue; }
+                    $data=['price'=>trim($value),'updated_at'=>DB::now()];
+                    if ($existing) DB::update('seasonal_bundle_prices',$data,'id=?',[$existing]);
+                    else DB::insert('seasonal_bundle_prices',$data+['price_id'=>(int)$id,'season'=>$season]);
+                }
+                DB::insert('audit_logs',['admin_id'=>Auth::id(),'action'=>'seasonal_prices_saved','target'=>$season,'detail'=>count($values).' prices reviewed','ip_address'=>substr($req->ip(),0,45),'created_at'=>DB::now()]);
+            });
+        } else {
+            DB::transaction(function () use ($action,$season,$req): void {
+                Settings::set('seasonal_pricing',$action==='enable' ? $season : 'off');
+                DB::insert('audit_logs',['admin_id'=>Auth::id(),'action'=>'seasonal_pricing_'.$action,'target'=>$season,'ip_address'=>substr($req->ip(),0,45),'created_at'=>DB::now()]);
+            });
+        }
+        return redirect('/prices?season='.$season,'completed',$action==='save'?'Seasonal prices saved.':($action==='enable'?'Seasonal prices enabled.':'Regular prices restored.'));
     }
     public function save(Request $req): Response
     {

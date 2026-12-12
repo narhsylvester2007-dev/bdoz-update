@@ -46,6 +46,14 @@ final class OrderStatus
             $latest = DB::val('SELECT status FROM delivery_status_events WHERE transaction_id = ? ORDER BY created_at DESC, id DESC LIMIT 1', [$id]);
             if ($latest !== $new) DB::insert('delivery_status_events', ['transaction_id'=>$id, 'status'=>$new, 'source'=>substr($provider ?: 'provider', 0, 24), 'message'=>$messages[$new] ?? 'Order status updated.', 'created_at'=>DB::now()]);
             if (in_array($new, ['failed','refunded'], true)) {
+                if ($tx['price_type'] === 'ussd' && $tx['status'] === 'completed' && $tx['sold_by']) {
+                    $earning = DB::one('SELECT id,amount FROM earnings WHERE transaction_id=? AND user_id=? AND amount>0 ORDER BY id LIMIT 1', [$id,$tx['sold_by']]);
+                    if ($earning) {
+                        if (!DB::exec('UPDATE wallets SET commission_balance=COALESCE(commission_balance,0)-?, updated_at=? WHERE user_id=?', [$earning['amount'],DB::now(),$tx['sold_by']])) throw new \RuntimeException('Seller wallet not found for commission reversal.');
+                        DB::insert('earnings',['user_id'=>$tx['sold_by'],'transaction_id'=>$id,'amount'=>-(float)$earning['amount'],'created_at'=>DB::now()]);
+                        DB::insert('notifications',['user_id'=>$tx['sold_by'],'message'=>"Commission reversed for order {$tx['reference']} after delivery was reversed.",'type'=>'error','link'=>'/wallet','created_at'=>DB::now()]);
+                    }
+                }
                 if ((float) $tx['amount'] != 0.0 && !$tx['wallet_refunded'] && in_array($tx['payment_method'], ['wallet','api'], true)) {
                     $wallet = DB::one('SELECT id FROM wallets WHERE user_id = ?' . $lock, [$tx['user_id']]);
                     if ($wallet) {

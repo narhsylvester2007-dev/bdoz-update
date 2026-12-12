@@ -6,6 +6,30 @@
 </p>
 
 <?php if ($user['role']==='admin'): ?>
+<section class="glass-card rounded-2xl p-6 mb-6">
+    <h2 class="font-bold text-lg">Seasonal prices</h2>
+    <p class="text-sm text-slate-500">Active: <?= e($active_season === 'off' ? 'Regular prices' : ucfirst(str_replace('_',' ',$active_season))) ?>. Blank seasonal prices use the current regular price. Base costs are never changed.</p>
+    <form method="get" action="/prices" class="flex flex-wrap gap-3 mt-4">
+        <label for="price-season" class="sr-only">Season to edit</label><select id="price-season" name="season" class="p-2">
+            <?php foreach (['christmas'=>'Christmas','new_year'=>'New Year','new_month'=>'New Month'] as $value=>$label): ?><option value="<?= e($value) ?>" <?= $selected_season===$value?'selected':'' ?>><?= e($label) ?></option><?php endforeach ?>
+        </select><button class="px-4 py-2 rounded-xl border">Choose season</button>
+    </form>
+    <form method="post" action="/prices/seasonal" class="mt-4 space-y-4"><?= csrf_field() ?><input type="hidden" name="season" value="<?= e($selected_season) ?>">
+        <?php foreach (['agent','api','customer'] as $type): ?>
+        <div><h3 class="font-bold"><?= e(ucfirst($type)) ?> prices</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <?php foreach ($prices[$type] as $p): ?><label class="block text-sm"><?= e($p['network'].' '.$p['volume']) ?> <span class="text-slate-500">(regular GH₵<?= e(number_format((float)$p['price'],2,'.','')) ?>)</span>
+                <input class="block w-full p-2" type="number" min="0.01" max="999999999.99" step="0.01" name="seasonal_price[<?= e($p['id']) ?>]" value="<?= isset($seasonal_prices[$p['id']]) ? e(number_format((float)$seasonal_prices[$p['id']],2,'.','')) : '' ?>" placeholder="Use regular">
+            </label><?php endforeach ?>
+        </div></div>
+        <?php endforeach ?>
+        <button name="action" value="save" class="px-4 py-2 rounded-xl bg-blue-600 text-white">Save <?= e(str_replace('_',' ',$selected_season)) ?> prices</button>
+        <input type="hidden" name="prices_complete" value="1">
+    </form>
+    <form method="post" action="/prices/seasonal" class="flex flex-wrap gap-3 mt-4"><?= csrf_field() ?><input type="hidden" name="season" value="<?= e($selected_season) ?>">
+        <button name="action" value="enable" class="px-4 py-2 rounded-xl bg-blue-600 text-white">Enable <?= e(str_replace('_',' ',$selected_season)) ?> prices</button>
+        <button name="action" value="disable" class="px-4 py-2 rounded-xl border">Turn off seasonal prices</button>
+    </form>
+</section>
 <div class="flex items-center gap-3 mb-6 flex-wrap">
     <form method="POST" action="/prices/sync-base"><?= csrf_field() ?>
         <button type="submit" onclick="setButtonLoading(this)" class="inline-flex items-center space-x-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-all">

@@ -74,6 +74,7 @@ final class ApiController
         $admin = DB::val("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
         if ($admin === null) return Response::json(['status' => 0, 'message' => 'Service unavailable'], 503);
         $prices = DB::all("SELECT network, volume, price FROM bundle_prices WHERE owner_id = ? AND price_type = 'api' AND is_active = 1", [$admin]);
+        $prices = \App\Services\SeasonalPrices::apply($prices, (int)$admin, 'api');
         $bundles = array_map(static fn(array $p): array => [
             'network' => $p['network'], 'volume' => $p['volume'], 'price' => (float) $p['price'],
         ], $prices);

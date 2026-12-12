@@ -6,6 +6,7 @@ return function (Router $r): void {
     $r->get('/prices', [\App\Controllers\PricingController::class, 'index'], ['auth']);
     $r->post('/prices/save', [\App\Controllers\PricingController::class, 'save'], ['auth']);
     $r->post('/prices/save-bulk', [\App\Controllers\PricingController::class, 'bulk'], ['auth']);
+    $r->post('/prices/seasonal', [\App\Controllers\PricingController::class, 'seasonal'], ['admin']);
     $r->post('/prices/delete/{price_id}', [\App\Controllers\PricingController::class, 'delete'], ['auth']);
     $r->post('/prices/clear-all', [\App\Controllers\PricingController::class, 'clear'], ['auth']);
     $r->post('/prices/sync-base', [\App\Controllers\PricingController::class, 'syncElsbee'], ['auth']);

@@ -31,6 +31,26 @@ the public website. Backups are not scheduled by the application: configure the 
 cron/task scheduler to run `php /path/to/bin/backup.php` at the desired interval. The backup page
 does not verify that schedule or test restores. Downloads are compressed but not encrypted.
 
+## Seasonal prices and music
+
+Run `php bin/migrate.php` on the intended database before using seasonal prices or USSD
+orders. On **My Prices**, administrators can save separate Christmas, New Year and New
+Month agent, API and customer prices and manually enable one season. Empty fields use
+regular prices; turning seasonal pricing off restores regular prices without changing
+them. Provider/base costs and agent-owned selling prices are not overwritten. Seasonal
+pricing is independent of the visual theme.
+
+USSD buyers confirm and pay the selected vendor's customer price. A confirmation is
+valid for ten minutes and can be used once; price changes after confirmation do not
+change its charge. Quotes older than one day are removed when another confirmation is
+created. Agent sellers receive their margin when delivery is confirmed. If
+delivery is subsequently reversed, the margin is reversed too, which can make a
+commission balance negative if it was already withdrawn.
+
+The seasonal music widget loads a YouTube player only when opened. Playback depends on
+YouTube availability, embedding permissions and region; the widget links to YouTube if
+embedding is unavailable. No music files are bundled with the application.
+
 ## Layout
 
 ```
@@ -77,6 +97,10 @@ C:\php\php.exe tests\api_keys_test.php
 The smoke test uses a uniquely named temporary SQLite database and checks
 parameterless GET routes for server errors. It does not verify complete route
 coverage, successful page rendering, POST flows, or external integrations.
+Some older service tests, including `pmu_services_test.php` and
+`storefront_services.php`, use `DATABASE_URL` directly and insert test records;
+point them at a freshly migrated disposable database, never the development or
+production database.
 The polling endpoint returns HTTP 503 when neither `POLL_SECRET` nor
 `ELSBEE_API_KEY` is configured; the smoke test uses a test-only polling secret.
 
