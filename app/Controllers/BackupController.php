@@ -16,7 +16,7 @@ final class BackupController
     {
         $error = null; $status = 200;
         try { $backups = DbBackup::listing(); }
-        catch (\Throwable $e) { error_log('Backup listing failed: ' . $e->getMessage()); $backups = []; $error = 'Could not access backup storage. Check server configuration and logs.'; $status = 503; }
+        catch (\Throwable $e) { error_log('Backup listing failed: ' . $e->getMessage()); $backups = []; $error = 'Backup storage is not available. Set DB_BACKUP_DIR in the server .env file to an absolute, private folder outside the public website. Make sure the web server can read the folder and the CLI PHP process can write to it. Then check the server error log if the problem continues.'; $status = 503; }
         $response = view('admin/backups', ['pageTitle' => 'Database Backups', 'active' => 'backups', 'backups' => $backups, 'error' => $error], 'layouts/dashboard');
         $response->status = $status;
         return $this->secure($response);

@@ -26,6 +26,11 @@ C:\php\php.exe -S 127.0.0.1:8000 -t public public\router.php
 The router script serves existing static files directly and forwards all other paths, including
 dotted URLs such as `/manifest.json` and password-reset tokens, to the front controller.
 
+To use database backups, set `DB_BACKUP_DIR` in `.env` to an absolute, private directory outside
+the public website. Backups are not scheduled by the application: configure the hosting provider's
+cron/task scheduler to run `php /path/to/bin/backup.php` at the desired interval. The backup page
+does not verify that schedule or test restores. Downloads are compressed but not encrypted.
+
 ## Layout
 
 ```
