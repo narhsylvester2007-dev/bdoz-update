@@ -208,6 +208,237 @@ html.dark body:not([data-shop-style]) main table th {
     border-bottom-color: rgba(148, 163, 184, .18);
 }
 
+.bdoz-dashboard #sidebar {
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(59, 130, 246, .16), transparent 38%),
+        linear-gradient(180deg, #0b1224 0%, #111b36 55%, #0b1224 100%);
+    border-right-color: rgba(129, 140, 248, .2);
+    box-shadow: 12px 0 36px rgba(15, 23, 42, .12);
+}
+
+.bdoz-dashboard #sidebar > div:first-child {
+    background: linear-gradient(120deg, rgba(37, 99, 235, .12), rgba(99, 102, 241, .04));
+    border-bottom-color: rgba(129, 140, 248, .18);
+}
+
+.bdoz-dashboard #sidebar nav > a {
+    min-height: 2.55rem;
+    border: 1px solid transparent;
+    letter-spacing: .005em;
+}
+
+.bdoz-dashboard #sidebar nav > a:not(.bg-blue-600):not([href="#"]) {
+    color: #b6c3d6;
+}
+
+.bdoz-dashboard #sidebar nav > a:not(.bg-blue-600):not([href="#"]):hover {
+    border-color: rgba(129, 140, 248, .18);
+    background: rgba(59, 130, 246, .13);
+    color: #fff;
+    transform: translateX(3px);
+}
+
+.bdoz-dashboard #sidebar nav > a.bg-blue-600 {
+    border-color: rgba(191, 219, 254, .22);
+    background: linear-gradient(120deg, var(--c-primary, #2563eb), color-mix(in srgb, var(--c-primary, #2563eb) 58%, #8b5cf6)) !important;
+    box-shadow: 0 10px 24px rgba(79, 70, 229, .3);
+}
+
+.bdoz-dashboard .bdoz-topbar {
+    min-height: 4rem;
+    border-bottom-color: rgba(191, 219, 254, .62);
+    background: rgba(255, 255, 255, .86);
+    box-shadow: 0 8px 26px rgba(30, 64, 175, .06);
+}
+
+.bdoz-dashboard .bdoz-main {
+    background: transparent;
+}
+
+.bdoz-dashboard .bdoz-main > div {
+    width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+    padding: clamp(1rem, 2.3vw, 2rem) !important;
+}
+
+.bdoz-dashboard main h1 {
+    color: #101b32;
+    font-size: clamp(1.55rem, 2vw, 2rem);
+    font-weight: 750;
+    letter-spacing: -.04em;
+    line-height: 1.2;
+}
+
+.bdoz-dashboard main h2 {
+    color: #17233c;
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+
+.bdoz-dashboard main .glass-card {
+    border: 1px solid transparent;
+    background:
+        linear-gradient(150deg, rgba(255, 255, 255, .99), rgba(248, 251, 255, .97)) padding-box,
+        linear-gradient(135deg, rgba(96, 165, 250, .4), rgba(167, 139, 250, .28)) border-box;
+    box-shadow: 0 18px 42px rgba(37, 99, 235, .085), 0 3px 12px rgba(15, 23, 42, .045);
+}
+
+.bdoz-dashboard main .bg-white.rounded-lg,
+.bdoz-dashboard main .bg-white.rounded-xl,
+.bdoz-dashboard main .bg-white.rounded-2xl,
+.bdoz-dashboard main .bg-white.rounded-3xl {
+    border-color: rgba(191, 219, 254, .72);
+    background: linear-gradient(150deg, #fff, #fbfdff);
+    box-shadow: 0 16px 38px rgba(37, 99, 235, .075), 0 3px 10px rgba(15, 23, 42, .04);
+}
+
+.bdoz-dashboard main .bg-blue-600.rounded-2xl {
+    background: linear-gradient(135deg, var(--c-primary, #2563eb), color-mix(in srgb, var(--c-primary, #2563eb) 58%, #8b5cf6)) !important;
+    box-shadow: 0 16px 34px color-mix(in srgb, var(--c-primary, #2563eb) 25%, transparent);
+}
+
+.bdoz-dashboard main input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+.bdoz-dashboard main select,
+.bdoz-dashboard main textarea {
+    border-color: #cbd8ec;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .025);
+}
+
+.bdoz-dashboard main input:focus,
+.bdoz-dashboard main select:focus,
+.bdoz-dashboard main textarea:focus {
+    border-color: color-mix(in srgb, var(--c-primary, #2563eb) 68%, white);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-primary, #2563eb) 13%, transparent);
+}
+
+.bdoz-dashboard main button {
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+.bdoz-dashboard main table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.bdoz-dashboard main table thead th {
+    padding-top: .85rem;
+    padding-bottom: .85rem;
+    color: #475569;
+    font-size: .72rem;
+    font-weight: 750;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.bdoz-dashboard main table tbody tr {
+    transition: background-color .16s ease;
+}
+
+.bdoz-dashboard main table tbody tr:nth-child(even) {
+    background-color: rgba(239, 246, 255, .45);
+}
+
+.bdoz-dashboard main table tbody tr:hover {
+    background-color: #eff6ff;
+}
+
+html.dark .bdoz-dashboard #sidebar {
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(59, 130, 246, .16), transparent 38%),
+        linear-gradient(180deg, #0b1224 0%, #111b36 55%, #0b1224 100%) !important;
+    border-right-color: rgba(129, 140, 248, .2) !important;
+}
+
+html.dark .bdoz-dashboard #sidebar > div:first-child {
+    border-bottom-color: rgba(129, 140, 248, .18) !important;
+}
+
+html.dark .bdoz-dashboard .bdoz-topbar {
+    border-bottom-color: rgba(129, 140, 248, .22) !important;
+    background: rgba(11, 18, 36, .9) !important;
+}
+
+html.dark .bdoz-dashboard main h1,
+html.dark .bdoz-dashboard main h2,
+html.dark .bdoz-dashboard main h3 {
+    color: #f1f5ff;
+}
+
+html.dark .bdoz-dashboard main .glass-card {
+    background:
+        linear-gradient(150deg, rgba(30, 41, 59, .98), rgba(23, 32, 54, .98)) padding-box,
+        linear-gradient(135deg, rgba(96, 165, 250, .28), rgba(167, 139, 250, .2)) border-box !important;
+    border-color: transparent !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .28), 0 0 25px rgba(79, 70, 229, .08) !important;
+}
+
+html.dark .bdoz-dashboard main .bg-white.rounded-lg,
+html.dark .bdoz-dashboard main .bg-white.rounded-xl,
+html.dark .bdoz-dashboard main .bg-white.rounded-2xl,
+html.dark .bdoz-dashboard main .bg-white.rounded-3xl {
+    border-color: rgba(129, 140, 248, .24) !important;
+    background: linear-gradient(150deg, #1e293b, #17223b) !important;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, .24), 0 0 22px rgba(79, 70, 229, .06) !important;
+}
+
+html.dark .bdoz-dashboard main label {
+    color: #cbd5e1;
+}
+
+html.dark .bdoz-dashboard main input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html.dark .bdoz-dashboard main select,
+html.dark .bdoz-dashboard main textarea {
+    border-color: rgba(148, 163, 184, .32);
+    background: #111827;
+}
+
+html.dark .bdoz-dashboard main table thead th {
+    background: linear-gradient(105deg, #172554, #1e1b4b);
+    color: #cbd5e1;
+}
+
+html.dark .bdoz-dashboard main table tbody tr:nth-child(even) {
+    background-color: rgba(129, 140, 248, .055);
+}
+
+html.dark .bdoz-dashboard main table tbody tr:hover {
+    background-color: rgba(99, 102, 241, .14) !important;
+}
+
+html.dark .bdoz-dashboard main .text-blue-600,
+html.dark .bdoz-dashboard main .text-blue-700 {
+    color: #93c5fd !important;
+}
+
+html.dark .bdoz-dashboard main .text-indigo-600 {
+    color: #a5b4fc !important;
+}
+
+html.dark .bdoz-dashboard main .text-green-600,
+html.dark .bdoz-dashboard main .text-green-700 {
+    color: #86efac !important;
+}
+
+html.dark .bdoz-dashboard main .text-red-600,
+html.dark .bdoz-dashboard main .text-red-700 {
+    color: #fca5a5 !important;
+}
+
+@media (max-width: 640px) {
+    .bdoz-dashboard .bdoz-main > div {
+        padding: 1rem !important;
+    }
+
+    .bdoz-dashboard main table thead th,
+    .bdoz-dashboard main table tbody td {
+        padding-left: .75rem;
+        padding-right: .75rem;
+    }
+}
+
 body[data-shop-style] .nav {
     box-shadow: 0 4px 18px rgba(2, 6, 23, .12);
 }
