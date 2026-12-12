@@ -1,0 +1,686 @@
+<?php $page_links=[]; if ($pagination && $pagination['pages']>1) { $last=0; for($n=1;$n<=$pagination['pages'];$n++) { if ($n===1 || $n===$pagination['pages'] || abs($n-$pagination['page'])<=2) { if($last && $n>$last+1) $page_links[]=null; $page_links[]=$n; $last=$n; } } } ?>
+<?php if ($delivery_card && $delivery_card['status'] !== 'idle'): ?>
+<?php include BASE_PATH . '/views/admin/delivery_tracker.php'; ?>
+<?php endif; ?>
+
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">All Orders</h1>
+    <div class="flex items-center space-x-3 text-sm">
+        <?php if ($type_filter !== 'withdrawal'): ?>
+        <div class="bg-green-50 border border-green-200 rounded-xl px-4 py-2 text-center">
+            <p class="text-[10px] font-bold uppercase text-green-500 tracking-wide">Revenue</p>
+            <p class="font-bold text-green-700">GH₵<?= e(number_format((float)($total_revenue),2,'.','')) ?></p>
+        </div>
+        <?php if ($type_filter === 'bundle'): ?>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl px-4 py-2 text-center">
+            <p class="text-[10px] font-bold uppercase text-blue-500 tracking-wide">Cost</p>
+            <p class="font-bold text-blue-700">GH₵<?= e(number_format((float)($total_cost),2,'.','')) ?></p>
+        </div>
+        <div class="bg-purple-50 border border-purple-200 rounded-xl px-4 py-2 text-center">
+            <p class="text-[10px] font-bold uppercase text-purple-500 tracking-wide">Profit</p>
+            <p class="font-bold text-purple-700">GH₵<?= e(number_format((float)($total_revenue-$total_cost),2,'.','')) ?></p>
+        </div>
+        <?php endif; ?>
+        <?php else: ?>
+        <div class="bg-orange-50 border border-orange-200 rounded-xl px-4 py-2 text-center">
+            <p class="text-[10px] font-bold uppercase text-orange-500 tracking-wide">Paid Out</p>
+            <p class="font-bold text-orange-700">GH₵<?= e(number_format((float)($total_revenue),2,'.','')) ?></p>
+        </div>
+        <?php endif; ?>
+    </div>
+</div>
+
+<!-- Type Tabs -->
+<div class="flex space-x-1 mb-5 bg-slate-100 p-1 rounded-xl w-fit">
+    <a href="/admin/orders?type=bundle"
+        class="px-4 py-2 text-sm font-semibold rounded-lg transition-all
+        <?php if ($type_filter === 'bundle'): ?>bg-white text-slate-800 shadow-sm<?php else: ?>text-slate-500 hover:text-slate-700<?php endif; ?>">
+        Bundle Orders
+    </a>
+    <a href="/admin/orders?type=topup"
+        class="px-4 py-2 text-sm font-semibold rounded-lg transition-all
+        <?php if ($type_filter === 'topup'): ?>bg-white text-slate-800 shadow-sm<?php else: ?>text-slate-500 hover:text-slate-700<?php endif; ?>">
+        Top-ups
+    </a>
+    <a href="/admin/orders?type=withdrawal"
+        class="px-4 py-2 text-sm font-semibold rounded-lg transition-all
+        <?php if ($type_filter === 'withdrawal'): ?>bg-white text-slate-800 shadow-sm<?php else: ?>text-slate-500 hover:text-slate-700<?php endif; ?>">
+        Withdrawals
+    </a>
+</div>
+
+<!-- Filters -->
+<form method="GET" class="flex flex-wrap gap-2 mb-5">
+    <input type="hidden" name="type" value="<?= e($type_filter) ?>">
+    <input type="text" name="q" value="<?= e($search) ?>" placeholder="Search…"
+        class="px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white w-48">
+    <select name="status" class="px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+        <option value="">All Statuses</option>
+        <option value="completed"  <?php if ($status_filter === 'completed'): ?>selected<?php endif; ?>>Completed</option>
+        <option value="processing" <?php if ($status_filter === 'processing'): ?>selected<?php endif; ?>>Processing</option>
+        <option value="on_hold"    <?php if ($status_filter === 'on_hold'): ?>selected<?php endif; ?>>On Hold</option>
+        <option value="pending"    <?php if ($status_filter === 'pending'): ?>selected<?php endif; ?>>Pending</option>
+        <option value="failed"     <?php if ($status_filter === 'failed'): ?>selected<?php endif; ?>>Failed</option>
+        <option value="refunded"   <?php if ($status_filter === 'refunded'): ?>selected<?php endif; ?>>Refunded</option>
+        <option value="awaiting_payment" <?php if ($status_filter === 'awaiting_payment'): ?>selected<?php endif; ?>>Awaiting Payment</option>
+        <?php if ($type_filter === 'withdrawal'): ?>
+        <option value="approved" <?php if ($status_filter === 'approved'): ?>selected<?php endif; ?>>Approved</option>
+        <option value="rejected" <?php if ($status_filter === 'rejected'): ?>selected<?php endif; ?>>Rejected</option>
+        <?php endif; ?>
+    </select>
+    <?php if ($type_filter === 'bundle'): ?>
+    <select name="network" class="px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+        <option value="">All Networks</option>
+        <?php foreach ($networks as $net): ?>
+        <option value="<?= e($net) ?>" <?php if ($network_filter === $net): ?>selected<?php endif; ?>><?= e($net) ?></option>
+        <?php endforeach; ?>
+    </select>
+    <select name="volume" class="px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+        <option value="">All Packages</option>
+        <?php foreach ($bundle_volumes as $v): ?>
+        <option value="<?= e($v) ?>" <?php if ($volume_filter === $v): ?>selected<?php endif; ?>><?= e($v) ?></option>
+        <?php endforeach; ?>
+    </select>
+    <select name="source" class="px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+        <option value="">All Sources</option>
+        <option value="wallet" <?php if ($source_filter === 'wallet'): ?>selected<?php endif; ?>>Wallet</option>
+        <option value="link"   <?php if ($source_filter === 'link'): ?>selected<?php endif; ?>>Purchase Link</option>
+        <option value="api"    <?php if ($source_filter === 'api'): ?>selected<?php endif; ?>>API</option>
+        <?php if ($current['role']==='admin'): ?>
+        <option value="storefront" <?php if ($source_filter === 'storefront'): ?>selected<?php endif; ?>>Storefront</option>
+        <?php endif; ?>
+    </select>
+    <?php endif; ?>
+    <input type="date" name="from" value="<?= e($date_from) ?>"
+        class="px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+    <span class="text-slate-400 text-sm self-center">to</span>
+    <input type="date" name="to" value="<?= e($date_to) ?>"
+        class="px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+    <button type="submit" onclick="setButtonLoading(this)" class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700">Filter</button>
+    <?php if ($search || $status_filter || $network_filter || $source_filter || $volume_filter || $date_from || $date_to): ?>
+    <a href="/admin/orders?type=<?= e(rawurlencode($type_filter)) ?>"
+        class="px-4 py-2 bg-slate-100 text-slate-600 text-sm font-semibold rounded-xl hover:bg-slate-200">Clear</a>
+    <?php endif; ?>
+</form>
+
+<?php if ($type_filter === 'bundle'): ?>
+<div class="mb-4">
+    <a href="<?= e('/admin/export/orders?'.http_build_query(['from'=>$date_from,'to'=>$date_to])) ?>"
+        class="inline-flex items-center space-x-2 px-4 py-2 bg-green-50 border border-green-200 text-green-700 text-sm font-semibold rounded-xl hover:bg-green-100 transition-all">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span>Export CSV</span>
+    </a>
+    <?php if ($current['role']==='admin'): ?>
+    <a href="/admin/storefront-commerce"
+        class="inline-flex items-center px-4 py-2 text-sm font-semibold text-blue-700 hover:underline">Sync storefront orders</a>
+    <a href="/admin/pmu-orders"
+        class="inline-flex items-center px-4 py-2 text-sm font-semibold text-blue-700 hover:underline">Manage PMU purchases</a>
+    <?php endif; ?>
+</div>
+<?php endif; ?>
+
+<!-- Bundle / Top-up Orders Table -->
+<?php if (in_array($type_filter,['bundle','topup'],true)): ?>
+<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Reference</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">User</th>
+                <?php if ($type_filter === 'bundle'): ?>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Source</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Network</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Package</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Recipient</th>
+                <?php endif; ?>
+                <?php if ($type_filter === 'bundle'): ?>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Provider</th>
+                <?php endif; ?>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Amount</th>
+                <?php if ($type_filter === 'bundle'): ?>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Cost</th>
+                <?php endif; ?>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Status</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Placed At</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-500">Order Age</th>
+                <?php if ($type_filter === 'bundle'): ?>
+                <th class="text-left px-4 py-3 font-semibold text-slate-500">Delivered In</th>
+                <?php endif; ?>
+                <th class="px-4 py-3"></th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            <?php if ($order_rows): foreach ($order_rows as $row): $kind=$row['kind']; $tx=$row['tx']; ?>
+            <?php if ($kind === 'storefront'): ?>
+            <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-mono text-xs text-slate-400"><?= e($tx['reference']) ?></td>
+                <td class="px-4 py-3 font-semibold text-slate-700"><?= e($tx['owner_name']) ?>
+                    <span class="block text-xs font-normal text-slate-400"><?= e($tx['shop_name']) ?> · Storefront</span>
+                </td>
+                <td class="px-4 py-3"><span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-purple-100 text-purple-600">API</span></td>
+                <td class="px-4 py-3 font-semibold"><?= e($tx['network']) ?></td>
+                <td class="px-4 py-3"><?= e($tx['volume']) ?></td>
+                <td class="px-4 py-3"><?= e($tx['recipient']) ?></td>
+                <td class="px-4 py-3"><span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-slate-100 text-slate-600"><?= e($tx['provider'] ?: '?') ?></span></td>
+                <td class="px-4 py-3 font-semibold">GH₵<?= e(number_format((float)($tx['amount']),2,'.','')) ?></td>
+                <td class="px-4 py-3 text-slate-500">GH₵<?= e(number_format((float)($tx['cost']),2,'.','')) ?></td>
+                <td class="px-4 py-3">
+                    <span id="storefront-status-<?= e($tx['id']) ?>" class="text-[10px] font-bold uppercase px-2 py-1 rounded-full
+                        <?php if ($tx['status'] === 'completed'): ?>bg-green-100 text-green-600
+                        <?php elseif ($tx['status'] === 'failed'): ?>bg-red-100 text-red-600
+                        <?php elseif ($tx['status'] === 'refunded'): ?>bg-orange-100 text-orange-600
+                        <?php elseif ($tx['status'] === 'on_hold'): ?>bg-yellow-100 text-yellow-700
+                        <?php elseif ($tx['status'] === 'processing'): ?>bg-blue-100 text-blue-600
+                        <?php elseif ($tx['status'] === 'pending'): ?>bg-amber-100 text-amber-600
+                        <?php elseif ($tx['status'] === 'awaiting_payment'): ?>bg-purple-100 text-purple-600
+                        <?php else: ?>bg-slate-100 text-slate-500<?php endif; ?>">
+                        <?php if ($tx['status'] === 'awaiting_payment'): ?>Awaiting<?php elseif ($tx['status'] === 'on_hold'): ?>On Hold<?php else: ?><?= e($tx['status']) ?><?php endif; ?>
+                    </span>
+                </td>
+                <td class="px-4 py-3 text-slate-400 text-xs whitespace-nowrap"><?= e(dt($tx['created_at'],'d M Y H:i')) ?></td>
+                <td class="px-4 py-3 text-slate-500 text-xs tabular-nums whitespace-nowrap"><?= e($tx['elapsed']) ?></td>
+                <td class="px-4 py-3 text-slate-500 text-xs tabular-nums whitespace-nowrap"><?= e($tx['fulfillment']) ?></td>
+                <td class="px-4 py-3">
+                    <?php if ($current['role']==='admin'): ?>
+                    <button type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-white bg-purple-700 hover:bg-purple-800 text-xs font-bold"
+                       data-id="<?= e($tx['id']) ?>" data-reference="<?= e($tx['reference']) ?>" data-status="<?= e($tx['status']) ?>" data-payment-mode="<?= e($tx['payment_mode']) ?>"
+                       onclick="openStatusModal(this, 'storefront')" title="Change storefront order status"
+                       aria-label="Change status for <?= e($tx['reference']) ?>">✎ <span>Change status</span></button>
+                    <?php if ($tx['status'] === 'failed'): ?>
+                    <button type="button" data-id="<?= e($tx['id']) ?>" data-reference="<?= e($tx['reference']) ?>" data-payment-mode="<?= e($tx['payment_mode']) ?>"
+                       onclick="retryCommerceOrder(this, 'storefront')" title="Retry storefront order"
+                       class="px-2 py-1 rounded-lg text-white bg-blue-500 hover:bg-blue-600 text-xs font-bold">↻ Retry</button>
+                    <?php endif; ?>
+                    <?php endif; ?>
+                </td>
+            </tr>
+            <?php else: ?>
+            <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-mono text-xs text-slate-400">
+                    <?= e($tx['reference']) ?>
+                    <?php if (!empty($tx['retry_count']) && $tx['retry_count']>0): ?>
+                    <span class="block text-[10px] text-slate-400">retry #<?= e($tx['retry_count']) ?></span>
+                    <?php endif; ?>
+                </td>
+                <td class="px-4 py-3 font-semibold text-slate-700"><?= e($user_map[$tx['user_id']] ?? '?') ?>
+                    <?php if ($current['role']==='admin' && $tx['price_type']==='pmu' && !empty($tx['pmu_id'])): ?>
+                    <span class="block text-xs font-normal text-slate-500">PMU member: <?= e($tx['pmu_member']) ?></span>
+                    <?php endif; ?>
+                </td>
+                <?php if ($type_filter === 'bundle'): ?>
+                <td class="px-4 py-3">
+                    <?php if ($tx['price_type'] === 'pmu'): ?>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-purple-100 text-purple-600">PMU</span>
+                    <?php elseif ($tx['payment_method'] === 'paystack'): ?>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-orange-100 text-orange-600">Link</span>
+                    <?php elseif ($tx['payment_method'] === 'api'): ?>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-purple-100 text-purple-600">API</span>
+                    <?php else: ?>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-blue-100 text-blue-600">Wallet</span>
+                    <?php endif; ?>
+                </td>
+                <td class="px-4 py-3 font-semibold"><?= e($tx['network']) ?></td>
+                <td class="px-4 py-3"><?= e($tx['volume']) ?></td>
+                <td class="px-4 py-3"><?= e($tx['recipient']) ?></td>
+                <?php endif; ?>
+                <?php if ($type_filter === 'bundle'): ?>
+                <td class="px-4 py-3">
+                    <?php $prov=strtolower($tx['provider'] ?: 'elsbee'); ?>
+                    <?php if ($prov === 'datamart'): ?>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-teal-100 text-teal-700">Datamart</span>
+                    <?php elseif ($prov === 'elsbee'): ?>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-indigo-100 text-indigo-700">Elsbee</span>
+                    <?php elseif ($prov === 'databosshub'): ?>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-purple-100 text-purple-700">DataBossHub</span>
+                    <?php elseif ($prov === 'datawax'): ?>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-pink-100 text-pink-700">Datawax</span>
+                    <?php elseif ($prov === 'wigal'): ?>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-yellow-100 text-yellow-700">Wigal</span>
+                    <?php else: ?>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-slate-100 text-slate-600"><?= e(($tx['provider'] ?: 'Elsbee')) ?></span>
+                    <?php endif; ?>
+                </td>
+                <?php endif; ?>
+                <td class="px-4 py-3 font-semibold">GH₵<?= e(number_format((float)($tx['amount']),2,'.','')) ?></td>
+                <?php if ($type_filter === 'bundle'): ?>
+                <td class="px-4 py-3 text-slate-500">GH₵<?= e(number_format((float)(($tx['cost'] ?? 0)),2,'.','')) ?></td>
+                <?php endif; ?>
+                <td class="px-4 py-3">
+                    <span id="status-<?= e($tx['id']) ?>" class="text-[10px] font-bold uppercase px-2 py-1 rounded-full
+                        <?php if ($tx['status'] === 'completed'): ?>bg-green-100 text-green-600
+                        <?php elseif ($tx['status'] === 'failed'): ?>bg-red-100 text-red-600
+                        <?php elseif ($tx['status'] === 'refunded'): ?>bg-orange-100 text-orange-600
+                        <?php elseif ($tx['status'] === 'on_hold'): ?>bg-yellow-100 text-yellow-700
+                        <?php elseif ($tx['status'] === 'processing'): ?>bg-blue-100 text-blue-600
+                        <?php elseif ($tx['status'] === 'pending'): ?>bg-amber-100 text-amber-600
+                        <?php elseif ($tx['status'] === 'awaiting_payment'): ?>bg-purple-100 text-purple-600
+                        <?php else: ?>bg-slate-100 text-slate-500<?php endif; ?>">
+                        <?php if ($tx['status'] === 'awaiting_payment'): ?>Awaiting<?php elseif ($tx['status'] === 'on_hold'): ?>On Hold<?php else: ?><?= e($tx['status']) ?><?php endif; ?>
+                    </span>
+                    <?php if (!empty($tx['datawax_order']) && in_array($tx['status'],['pending','processing','on_hold'],true)): ?>
+                    <button onclick="refreshOne(<?= e($tx['id']) ?>)" title="Refresh status"
+                        class="ml-1 text-slate-400 hover:text-blue-600 transition-colors align-middle">
+                        <i data-lucide="refresh-cw" class="w-3 h-3 inline" id="spin-<?= e($tx['id']) ?>"></i>
+                    </button>
+                    <?php endif; ?>
+                </td>
+                <td class="px-4 py-3 text-slate-400 text-xs whitespace-nowrap"><?= e(dt($tx['created_at'],'d M Y H:i')) ?></td>
+                <td class="px-4 py-3 text-slate-500 text-xs tabular-nums whitespace-nowrap"><?= e($tx['elapsed']) ?></td>
+                <?php if ($type_filter === 'bundle'): ?>
+                <td class="px-4 py-3 text-slate-500 text-xs tabular-nums whitespace-nowrap">
+                    <?= e($tx['fulfillment']) ?>
+                </td>
+                <?php endif; ?>
+                <?php $tx_amount=money($tx['amount']); ?>
+                <?php $tx_date=dt($tx['created_at'],'d M Y H:i'); ?>
+                <td class="px-4 py-3 flex items-center gap-1">
+                    <button onclick="copyOrder(this,<?= e(json_encode($tx['reference'],JSON_HEX_APOS|JSON_HEX_QUOT)) ?>,<?= e(json_encode($tx['network'],JSON_HEX_APOS|JSON_HEX_QUOT)) ?>,<?= e(json_encode($tx['volume'],JSON_HEX_APOS|JSON_HEX_QUOT)) ?>,<?= e(json_encode($tx['recipient'],JSON_HEX_APOS|JSON_HEX_QUOT)) ?>,<?= e(json_encode($tx_amount,JSON_HEX_APOS|JSON_HEX_QUOT)) ?>,<?= e(json_encode($tx['status'],JSON_HEX_APOS|JSON_HEX_QUOT)) ?>,<?= e(json_encode($tx_date,JSON_HEX_APOS|JSON_HEX_QUOT)) ?>)"
+                        title="Copy" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <?php if ($current['role']==='admin' && $type_filter==='bundle' && $tx['price_type']!=='pmu'): ?>
+                    <button data-id="<?= e($tx['id']) ?>" data-reference="<?= e($tx['reference']) ?>" data-status="<?= e($tx['status']) ?>"
+                        onclick="openStatusModal(this, 'transaction')"
+                        title="Change status" aria-label="Change status for <?= e($tx['reference']) ?>"
+                        class="px-2 py-1 rounded-lg text-white bg-purple-700 hover:bg-purple-800 transition-all text-xs font-bold">
+                        ✎ Change status
+                    </button>
+                    <?php if (in_array($tx['payment_method'],['api','wallet'],true) && in_array($tx['status'],['pending','processing','on_hold'],true) && $tx['retry_count'] && empty($tx['datawax_order'])): ?>
+                    <button type="button" data-id="<?= e($tx['id']) ?>" data-reference="<?= e($tx['reference']) ?>" data-status="<?= e($tx['status']) ?>"
+                        onclick="openStatusModal(this, 'reconcile')" class="px-2 py-1 rounded-lg bg-amber-700 text-white text-xs font-bold">Reconcile retry</button>
+                    <?php endif; ?>
+                    <?php endif; ?>
+                    <?php if ($current['role']==='admin' && $type_filter==='bundle' && $tx['price_type']==='pmu'): ?>
+                    <button type="button" data-id="<?= e($tx['id']) ?>" data-purchase-id="<?= e(($tx['pmu_id'] ?? '')) ?>"
+                       data-reference="<?= e($tx['reference']) ?>" data-status="<?= e($tx['status']) ?>"
+                       onclick="openStatusModal(this, 'pmu')" title="Change PMU order status"
+                       aria-label="Change status for <?= e($tx['reference']) ?>"
+                       class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-white bg-purple-700 hover:bg-purple-800 text-xs font-bold">✎ <span>Change status</span></button>
+                    <?php if ($tx['status'] === 'failed'): ?>
+                    <button type="button" data-id="<?= e($tx['id']) ?>" data-purchase-id="<?= e(($tx['pmu_id'] ?? '')) ?>" data-reference="<?= e($tx['reference']) ?>"
+                       onclick="retryCommerceOrder(this, 'pmu')" title="Retry PMU order"
+                       class="px-2 py-1 rounded-lg text-white bg-blue-500 hover:bg-blue-600 text-xs font-bold">↻ Retry</button>
+                    <?php endif; ?>
+                    <?php endif; ?>
+                    <?php if ($tx['price_type']!=='pmu' && $tx['status']==='failed' && !($tx['payment_method']==='api' && $tx['wallet_refunded']) && $type_filter==='bundle'): ?>
+                    <button onclick="retryOrder(<?= e($tx['id']) ?>, this, <?= $tx['payment_method']==='api' ? 'true' : 'false' ?>, <?= $tx['payment_method']==='api' && $tx['wallet_refunded'] ? 'true' : 'false' ?>)"
+                        title="Retry order"
+                        class="px-2 py-1 rounded-lg text-white bg-blue-500 hover:bg-blue-600 transition-all text-xs font-bold">
+                        ↻
+                    </button>
+                    <?php endif; ?>
+                </td>
+            </tr>
+            <?php endif; ?>
+            <?php endforeach; else: ?>
+            <tr><td colspan="10" class="px-6 py-12 text-center text-slate-400">No records found</td></tr>
+            <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+<p class="text-xs text-slate-400 mt-3">
+    <?php if ($pagination): ?><?= e($pagination['total']) ?> record(s) total — page <?= e($pagination['page']) ?> of <?= e($pagination['pages']) ?>
+    <?php else: ?><?= e(count($orders)) ?> record(s) shown<?php endif; ?>
+</p>
+<?php if ($pagination && $pagination['pages']>1): ?>
+<div class="flex items-center space-x-1 mt-2">
+    <?php if ($pagination['has_prev']): ?>
+    <a href="<?= e('/admin/orders?'.http_build_query(['type'=>$type_filter,'status'=>$status_filter,'network'=>$network_filter,'source'=>$source_filter,'volume'=>$volume_filter,'q'=>$search,'from'=>$date_from,'to'=>$date_to,'page'=>$pagination['prev_num']])) ?>"
+        class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">← Prev</a>
+    <?php endif; ?>
+    <?php foreach ($page_links as $p): ?>
+        <?php if ($p): ?>
+        <a href="<?= e('/admin/orders?'.http_build_query(['type'=>$type_filter,'status'=>$status_filter,'network'=>$network_filter,'source'=>$source_filter,'volume'=>$volume_filter,'q'=>$search,'from'=>$date_from,'to'=>$date_to,'page'=>$p])) ?>"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg <?php if ($p === $pagination['page']): ?>bg-blue-600 text-white<?php else: ?>bg-slate-100 hover:bg-slate-200<?php endif; ?>"><?= e($p) ?></a>
+        <?php else: ?>
+        <span class="px-2 text-slate-400">…</span>
+        <?php endif; ?>
+    <?php endforeach; ?>
+    <?php if ($pagination['has_next']): ?>
+    <a href="<?= e('/admin/orders?'.http_build_query(['type'=>$type_filter,'status'=>$status_filter,'network'=>$network_filter,'source'=>$source_filter,'volume'=>$volume_filter,'q'=>$search,'from'=>$date_from,'to'=>$date_to,'page'=>$pagination['next_num']])) ?>"
+        class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">Next →</a>
+    <?php endif; ?>
+</div>
+<?php endif; ?>
+<?php if ($orders): ?>
+<button onclick="refreshAll()" id="refreshAllBtn"
+    class="mt-3 flex items-center space-x-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-all">
+    <i data-lucide="refresh-cw" class="w-4 h-4" id="refreshAllIcon"></i>
+    <span id="refreshAllText">Refresh BDOZ Pending Orders</span>
+</button>
+<button onclick="retryPending()" id="retryBtn"
+    class="mt-2 flex items-center space-x-2 px-4 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-sm font-semibold rounded-xl transition-all">
+    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+    <span id="retryText">Retry Stuck BDOZ Orders (&gt;5 min)</span>
+</button>
+<?php endif; ?>
+<?php endif; ?>
+
+<!-- Withdrawals Table -->
+<?php if ($type_filter === 'withdrawal'): ?>
+<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">#</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">User</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Amount</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">MoMo Number</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Network</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Status</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Note</th>
+                <th class="text-left px-4 py-3 font-semibold text-slate-600">Date</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            <?php if ($withdrawals): foreach ($withdrawals as $wr): ?>
+            <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 text-slate-400 text-xs">#<?= e($wr['id']) ?></td>
+                <td class="px-4 py-3 font-semibold text-slate-700"><?= e($user_map[$wr['user_id']] ?? '?') ?></td>
+                <td class="px-4 py-3 font-semibold">GH₵<?= e(number_format((float)($wr['amount']),2,'.','')) ?></td>
+                <td class="px-4 py-3 font-mono text-xs"><?= e($wr['momo_number']) ?></td>
+                <td class="px-4 py-3"><?= e($wr['momo_network']) ?></td>
+                <td class="px-4 py-3">
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full
+                        <?php if ($wr['status'] === 'approved'): ?>bg-green-100 text-green-600
+                        <?php elseif ($wr['status'] === 'rejected'): ?>bg-red-100 text-red-600
+                        <?php else: ?>bg-amber-100 text-amber-600<?php endif; ?>">
+                        <?= e($wr['status']) ?>
+                    </span>
+                </td>
+                <td class="px-4 py-3 text-slate-400 text-xs"><?= e($wr['note'] ?: '?') ?></td>
+                <td class="px-4 py-3 text-slate-400 text-xs whitespace-nowrap"><?= e(dt($wr['created_at'],'d M Y H:i')) ?></td>
+            </tr>
+            <?php endforeach; else: ?>
+            <tr><td colspan="8" class="px-6 py-12 text-center text-slate-400">No withdrawals found</td></tr>
+            <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+<p class="text-xs text-slate-400 mt-3"><?= e(count($withdrawals)) ?> record(s) shown</p>
+<?php endif; ?>
+
+<!-- Manual Status Change Modal -->
+<div id="statusModal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeStatusModal()"></div>
+    <div class="relative glass-card rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+        <h3 class="font-bold text-lg mb-1">Change Order Status</h3>
+        <p class="text-xs text-slate-400 font-mono mb-4" id="modalRef"></p>
+        <div class="mb-4">
+            <label class="block text-sm font-semibold text-slate-700 mb-2">New Status</label>
+            <select id="statusSelect" onchange="updateStatusDialog()" class="glass-input w-full px-4 py-3 rounded-xl text-sm">
+                <option value="pending">Pending</option>
+                <option value="on_hold">On Hold</option>
+                <option value="processing">Processing</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+                <option id="refundedOption" value="refunded">Refunded</option>
+            </select>
+        </div>
+        <div id="reconcileFields" class="hidden">
+            <label for="providerConfirmation" class="block text-xs text-slate-600 mb-1">Provider order ID if accepted, or provider confirmation if rejected (required for reconciliation)</label>
+            <input id="providerConfirmation" maxlength="100" class="glass-input w-full px-3 py-2 rounded-xl text-sm mb-3">
+        </div>
+        <p id="transactionStatusNotice" class="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-4">
+            ⚠️ <strong>Completed</strong> credits agent commission + sends delivery email.<br>
+            <strong>Failed</strong> refunds the buyer's wallet.<br>
+            <strong>Refunded</strong> refunds the buyer's wallet without failure email.
+            <br><strong>On Hold</strong> means the provider is verifying the recipient number; provider updates can change this status automatically.
+        </p>
+        <p id="specialStatusNotice" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-4">Confirm the status with the provider. Failed storefront orders follow their normal refund rules; PMU refunds are handled separately. Orders without a provider reference must be reconciled first.</p>
+        <div class="flex gap-3">
+            <button onclick="closeStatusModal()"
+                class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">
+                Cancel
+            </button>
+            <button id="statusSubmitBtn" onclick="submitStatusChange()"
+                class="flex-1 px-4 py-2.5 glass-btn text-white font-semibold rounded-xl text-sm">
+                Save
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+function statusClass(s) {
+    if (s === 'completed')  return 'bg-green-100 text-green-600';
+    if (s === 'failed')     return 'bg-red-100 text-red-600';
+    if (s === 'refunded')   return 'bg-orange-100 text-orange-600';
+    if (s === 'on_hold')    return 'bg-yellow-100 text-yellow-700';
+    if (s === 'processing') return 'bg-blue-100 text-blue-600';
+    return 'bg-amber-100 text-amber-600';
+}
+function copyOrder(btn, ref, network, volume, recipient, amount, status, date) {
+    var text = ['Reference: '+ref,'Network:   '+network,'Package:   '+volume,'Recipient: '+recipient,'Amount:    '+amount,'Status:    '+status,'Date:      '+date].join('\n');
+    navigator.clipboard.writeText(text).then(function() {
+        var icon = btn.querySelector('i');
+        if (icon) { icon.setAttribute('data-lucide','check'); lucide.createIcons(); }
+        btn.classList.add('text-green-600');
+        setTimeout(function() { if (icon) { icon.setAttribute('data-lucide','copy'); lucide.createIcons(); } btn.classList.remove('text-green-600'); }, 2000);
+    });
+}
+function applyUpdate(item) {
+    var el = document.getElementById('status-' + item.id);
+    if (el) {
+        el.textContent = item.status === 'on_hold' ? 'On Hold' : item.status;
+        el.className = 'text-[10px] font-bold uppercase px-2 py-1 rounded-full ' + statusClass(item.status);
+    }
+}
+function refreshOne(txId) {
+    var icon = document.getElementById('spin-' + txId);
+    if (icon) icon.classList.add('animate-spin');
+    fetch('/orders/sync-status', { method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name=csrf-token]').content}, body:JSON.stringify({tx_id:txId}) })
+    .then(r=>r.json()).then(data=>{ (data.updated||[]).forEach(applyUpdate); }).catch(function(){})
+    .finally(function() { if (icon) icon.classList.remove('animate-spin'); });
+}
+function refreshAll() {
+    var btn=document.getElementById('refreshAllBtn'), icon=document.getElementById('refreshAllIcon'), text=document.getElementById('refreshAllText');
+    if (btn) btn.disabled=true; if (icon) icon.classList.add('animate-spin'); if (text) text.textContent='Refreshing…';
+    fetch('/orders/sync-status', { method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name=csrf-token]').content}, body:JSON.stringify({}) })
+    .then(r=>r.json()).then(data=>{
+        (data.updated||[]).forEach(applyUpdate);
+        if (text) text.textContent='Done — '+(data.updated||[]).length+' updated';
+        setTimeout(function(){ if (text) text.textContent='Refresh BDOZ Pending Orders'; if (btn) btn.disabled=false; }, 3000);
+    }).catch(function(){ if (text) text.textContent='Refresh BDOZ Pending Orders'; if (btn) btn.disabled=false; })
+    .finally(function(){ if (icon) icon.classList.remove('animate-spin'); });
+}
+function retryPending() {
+    var btn=document.getElementById('retryBtn'), text=document.getElementById('retryText');
+    if (!confirm('Retry all orders stuck in pending for more than 5 minutes?')) return;
+    if (btn) btn.disabled=true; if (text) text.textContent='Retrying…';
+    fetch('/admin/retry-pending', { method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name=csrf-token]').content} })
+    .then(r=>r.json()).then(data=>{
+        if (text) text.textContent='Done — '+data.recovered+' recovered, '+data.failed+' failed';
+        setTimeout(function(){ if (text) text.textContent='Retry Stuck BDOZ Orders (>5 min)'; if (btn) btn.disabled=false; location.reload(); }, 3000);
+    }).catch(function(){ if (text) text.textContent='Retry Stuck BDOZ Orders (>5 min)'; if (btn) btn.disabled=false; });
+}
+function retryOrder(txId, btn, isApi, wasRefunded) {
+    var message = isApi
+        ? (wasRefunded
+            ? 'Retry this API order? It will be charged again at the current API price.'
+            : 'Has the provider confirmed that the previous API delivery failed? Retry using the existing charge only.')
+        : 'Retry this failed order? The order is placed with the provider and no wallet is charged.';
+    if (!confirm(message)) return;
+    btn.disabled = true;
+    btn.textContent = 'Retrying…';
+    fetch('/admin/orders/retry', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content},
+        body: JSON.stringify({tx_id: txId, provider_confirmed: isApi})
+    })
+    .then(r => r.json()).then(data => {
+        if (data.success) {
+            btn.textContent = '✓';
+            btn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+            btn.classList.add('bg-green-500', 'hover:bg-green-600');
+            setTimeout(() => location.reload(), 1500);
+        } else if (data.status === 'pending') {
+            alert(data.error || 'The order remains pending. Refresh its status before retrying.');
+            btn.disabled = true;
+            btn.textContent = 'Pending';
+        } else {
+            alert('Error: ' + (data.error || 'Retry failed'));
+            btn.disabled = false;
+            btn.textContent = '↻';
+        }
+    })
+    .catch(() => {
+        alert('Request failed');
+        btn.disabled = false;
+        btn.textContent = '↻';
+    });
+}
+
+var _statusButton = null;
+var _statusKind = null;
+function retryCommerceOrder(btn, kind) {
+    if (kind === 'pmu' && !btn.dataset.purchaseId) { alert('PMU purchase details are missing. Review this order in PMU management.'); return; }
+    var reference = prompt('Retry ' + btn.dataset.reference + '\n\nOnly retry if the provider confirmed the previous delivery failed.\nEnter the provider confirmation reference:');
+    if (reference === null) return;
+    reference = reference.trim();
+    if (!reference || reference.length > 100) { alert('Enter a provider confirmation reference (max 100 characters).'); return; }
+    var form = new URLSearchParams();
+    form.set('confirmed', 'yes');
+    var url;
+    if (kind === 'pmu') {
+        url = '/admin/pmu-orders';
+        form.set('action', 'retry');
+        form.set('form_token', <?= json_encode(\App\Core\Session::get('pmu_admin_token',''), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>);
+        form.set('purchase_id', btn.dataset.purchaseId);
+        form.set('reference', reference);
+    } else {
+        url = '/admin/storefront-commerce';
+        form.set('action', btn.dataset.paymentMode === 'owner_wallet' ? 'admin_retry_owner_order' : 'order_retry_paid');
+        form.set('form_token', <?= json_encode(\App\Core\Session::get('storefront_commerce_admin_token',''), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>);
+        form.set('order_id', btn.dataset.id);
+        form.set('confirmation', reference);
+    }
+    btn.disabled = true;
+    btn.textContent = 'Retrying…';
+    fetch(url, {method: 'POST', headers: {'Accept': 'application/json','X-CSRF-Token':document.querySelector('meta[name=csrf-token]').content}, body: form})
+    .then(function(r) {
+        if (!r.headers.get('content-type') || !r.headers.get('content-type').includes('application/json')) {
+            throw new Error('Session expired or server returned an unexpected response. Reload and try again.');
+        }
+        return r.json();
+    }).then(function(data) {
+        alert(data.success ? (data.message || 'Retry submitted.') : 'Error: ' + (data.error || 'Retry failed'));
+        location.reload();
+    }).catch(function(error) {
+        alert(error.message || 'Request failed');
+        btn.disabled = false;
+        btn.textContent = '↻ Retry';
+    });
+}
+function openStatusModal(button, kind) {
+    _statusButton = button;
+    _statusKind = kind;
+    document.getElementById('modalRef').textContent = button.dataset.reference;
+    document.getElementById('statusSelect').value = button.dataset.status;
+    document.getElementById('providerConfirmation').value = '';
+    document.getElementById('reconcileFields').classList.toggle('hidden', kind !== 'reconcile');
+    document.getElementById('transactionStatusNotice').classList.toggle('hidden', kind !== 'transaction' && kind !== 'reconcile');
+    document.getElementById('specialStatusNotice').classList.toggle('hidden', kind === 'transaction' || kind === 'reconcile');
+    updateStatusDialog();
+    document.getElementById('statusModal').classList.remove('hidden');
+}
+function updateStatusDialog() {
+    var refunded = document.getElementById('statusSelect').value === 'refunded';
+    var wallet = _statusKind === 'storefront' && ['owner_wallet', 'agent_wallet'].includes(_statusButton.dataset.paymentMode);
+    var external = refunded && (_statusKind === 'pmu' || (_statusKind === 'storefront' && !wallet));
+    document.getElementById('specialStatusNotice').textContent = external
+        ? 'Only record a refund already completed outside BDOZ. This action does not send money. The order must be failed and eligible.'
+        : refunded && wallet
+            ? 'Confirm non-delivery with the provider. Eligible paid wallet orders are marked Failed and refunded once. Uncertain orders need reconciliation.'
+            : 'Confirm the status with the provider. Failed storefront orders follow their normal refund rules; PMU refunds are handled separately. Orders without a provider reference must be reconciled first.';
+}
+function closeStatusModal() {
+    document.getElementById('statusModal').classList.add('hidden');
+    _statusButton = null;
+    _statusKind = null;
+}
+function submitStatusChange() {
+    var newStatus = document.getElementById('statusSelect').value;
+    var btn = document.getElementById('statusSubmitBtn');
+    var button = _statusButton, kind = _statusKind;
+    if (!button || !newStatus) { alert('Select a valid status.'); return; }
+    var confirmation = document.getElementById('providerConfirmation').value.trim();
+    if (kind === 'reconcile' && !confirmation) { alert('Enter the provider confirmation to reconcile this retry.'); return; }
+    if (kind === 'pmu' && !button.dataset.purchaseId) { alert('PMU purchase details are missing. Review this order in PMU management.'); return; }
+    var refunded = newStatus === 'refunded';
+    var wallet = kind === 'storefront' && ['owner_wallet', 'agent_wallet'].includes(button.dataset.paymentMode);
+    if (refunded && kind !== 'transaction' && kind !== 'reconcile') {
+        var warning = wallet
+            ? 'Has the provider confirmed non-delivery? This marks the order failed and refunds the wallet if eligible.'
+            : 'Has the external refund already been completed? This only records the refund and does not send money.';
+        if (!confirm(warning)) return;
+    }
+    var url = '/admin/orders/set-status';
+    var options = {method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json', 'X-CSRF-Token':document.querySelector('meta[name=csrf-token]').content},
+        body: JSON.stringify({tx_id: button.dataset.id, status: newStatus, provider_confirmation: confirmation})};
+    if (kind !== 'transaction' && kind !== 'reconcile') {
+        var form = new URLSearchParams();
+        form.set('action', refunded ? (kind === 'pmu' ? 'refunded' : wallet ? 'refund_wallet' : 'refund_paid')
+                                   : (kind === 'pmu' ? 'set_status' : 'order_set_status'));
+        form.set('form_token', kind === 'pmu' ? <?= json_encode(\App\Core\Session::get('pmu_admin_token',''), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?> : <?= json_encode(\App\Core\Session::get('storefront_commerce_admin_token',''), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>);
+        form.set(kind === 'pmu' ? 'purchase_id' : 'order_id', kind === 'pmu' ? button.dataset.purchaseId : button.dataset.id);
+        if (refunded) form.set('confirmed', 'yes');
+        form.set('status', newStatus);
+        url = kind === 'pmu' ? '/admin/pmu-orders' : '/admin/storefront-commerce';
+        options = {method:'POST', headers:{'Accept':'application/json','X-CSRF-Token':document.querySelector('meta[name=csrf-token]').content}, body:form};
+    }
+    btn.disabled = true; btn.textContent = 'Saving…';
+    fetch(url, options)
+    .then(function(r) {
+        if (!r.headers.get('content-type') || !r.headers.get('content-type').includes('application/json')) {
+            throw new Error('Session expired or server returned an unexpected response. Reload and try again.');
+        }
+        return r.json();
+    }).then(data=>{
+        if (data.success) {
+            var el = document.getElementById((kind === 'storefront' ? 'storefront-status-' : 'status-') + button.dataset.id);
+            var actualStatus = data.status || newStatus;
+            if (el) { el.textContent = actualStatus === 'on_hold' ? 'On Hold' : actualStatus; el.className = 'text-[10px] font-bold uppercase px-2 py-1 rounded-full ' + statusClass(actualStatus); }
+            button.dataset.status = actualStatus;
+            closeStatusModal();
+            if (data.message) alert(data.message);
+        } else { alert('Error: ' + (data.error || 'Unknown error')); }
+    }).catch(function(error){ alert(error.message || 'Request failed'); })
+    .finally(function(){ btn.disabled=false; btn.textContent='Save'; });
+}
+
+// ── Elapsed-time ticking on every row ──────────────────────────────────────────
+(function(){
+    function tick() {
+        var cells = document.querySelectorAll('.elapsed-cell[data-created-at]');
+        cells.forEach(function(cell){
+            var iso = cell.getAttribute('data-created-at');
+            if (!iso) return;
+            var created = new Date(iso).getTime();
+            if (isNaN(created)) return;
+            var diffSec = Math.floor((Date.now() - created) / 1000);
+            var days = Math.floor(diffSec / 86400);
+            var hours = Math.floor((diffSec % 86400) / 3600);
+            var mins  = Math.floor((diffSec % 3600) / 60);
+            var secs  = diffSec % 60;
+            var txt;
+            if (days > 0)    txt = days + 'd ' + hours + 'h ago';
+            else if (hours > 0) txt = hours + 'h ' + mins + 'm ago';
+            else if (mins > 0)  txt = mins + 'm ' + secs + 's ago';
+            else               txt = secs + 's ago';
+            cell.textContent = txt;
+        });
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    // ── Auto-refresh pending/processing orders every 30 s ──────────────────────
+    setInterval(function(){
+        var btn = document.getElementById('refreshAllBtn');
+        if (btn && !btn.disabled) refreshAll();
+    }, 30000);
+})();
+</script>
+

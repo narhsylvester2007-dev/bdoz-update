@@ -1,0 +1,6 @@
+<?php $progress = ['awaiting_payment'=>0,'pending'=>1,'processing'=>2,'completed'=>3][$order['status']] ?? -1; if (in_array($order['payment_status'], ['failed','refunded','refund_required','refund_requested'], true)) $progress = -1; ?>
+<section class="delivery-progress" id="<?= e($delivery_progress_id ?? 'deliveryProgress') ?>" aria-label="Delivery progress">
+<div class="delivery-progress-head"><div><span class="delivery-kicker">Order updates</span><strong>Delivery tracker</strong></div><span class="delivery-state"><?= e(ucwords(str_replace('_', ' ', $order['status']))) ?></span></div>
+<ol class="delivery-steps" <?php if ($progress < 0): ?>hidden<?php endif ?>>
+<?php foreach (['Order placed','Pending','Processing','Delivered'] as $i => $label): ?><li class="<?= $i <= $progress ? 'is-reached' : '' ?>"><span class="delivery-step-dot"><?= $i + 1 ?></span><span><?= e($label) ?></span></li><?php endforeach ?>
+</ol><p class="delivery-progress-note" <?php if ($progress >= 0): ?>hidden<?php endif ?>><?= e($delivery_attention_note ?? 'This order needs attention. Check the timeline below for its latest recorded status.') ?></p></section>

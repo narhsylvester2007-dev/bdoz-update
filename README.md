@@ -1,0 +1,76 @@
+# BDOZ (PHP port)
+
+Plain PHP 8.1+ port of the Flask "Best Data Offer Zone" app. No Composer, PDO, MySQL in
+production (StormerHost / cPanel), SQLite for local development. Intended to
+reuse the Flask app's database schema; compatibility remains to be verified.
+
+**Work in progress:** feature, schema and visual parity with the Flask application
+have not been verified. Do not use this port for live payments or production data
+until the missing integrations and data compatibility have been tested.
+API-key and webhook settings, data ordering, and selected read-only public API
+endpoints are available. Checker and SMM ordering, API withdrawals, and
+outgoing webhook delivery have not yet been ported.
+
+Run the schema migrator before using the data-order API. A provider timeout or
+ambiguous response leaves an order on hold and returns HTTP 202 with its
+reference; clients must check its status rather than submit it again.
+
+## Run locally
+
+```powershell
+Copy-Item .env.example .env
+C:\php\php.exe bin\migrate.php
+C:\php\php.exe -S 127.0.0.1:8000 -t public public\router.php
+```
+
+The router script serves existing static files directly and forwards all other paths, including
+dotted URLs such as `/manifest.json` and password-reset tokens, to the front controller.
+
+## Layout
+
+```
+public/            web root (index.php front controller, .htaccess, assets/)
+app/Core/          framework: App, Router, Request, Response, View, DB, Session, Auth, Middleware, Settings, Env
+app/Controllers/   one class per feature area, methods take (Request $req)
+app/Services/      provider/payment/SMS/e-mail clients and business logic (ports of app/services/*.py)
+app/helpers.php    e(), url(), csrf_field(), view(), redirect(), money(), dt(), setting() ...
+routes/modules/    NN_name.php, each `return function (Router $r): void { ... };`
+views/             PHP templates; views/layouts/{base,dashboard}.php
+database/schema/   NN_name.sql, MySQL style, idempotent (CREATE TABLE IF NOT EXISTS), applied by bin/migrate.php
+bin/               CLI scripts (migrate, cron jobs such as poll_orders)
+```
+
+## Conventions (all modules must follow)
+
+* URLs, HTTP methods, form field names, JSON response shapes and status codes match the Flask app exactly.
+* Controllers return `Response`, an HTML string, or an array (JSON). Use `view('dir/page', $data, 'layouts/dashboard')`.
+* Escape every dynamic value in templates with `e()`. Every POST form contains `<?= csrf_field() ?>`.
+  Webhooks and API-key endpoints use the `nocsrf` middleware and must authenticate themselves.
+* Middleware: `auth`, `admin`, `guest`, `nocsrf`. Add more with `Middleware::register()`.
+* All SQL uses prepared statements through `App\Core\DB`. Never interpolate user input.
+* Money: DECIMAL columns, handle as strings/`bcadd`-style or round(…, 2); wallet changes happen inside `DB::transaction()`.
+  Credit/debit paths must be idempotent for webhooks and double-submits (lock the row with `SELECT … FOR UPDATE` on MySQL).
+* Times are stored in UTC (`DB::now()`); display with `dt()`.
+* Secrets and provider keys come from `.env` via `Env::get()`; never hard-code. Admin-editable values (brand name,
+  colours, prices, switches) live in `site_config` through `Settings::get/set` (key ≤100 chars, value ≤200 chars).
+* Brand name, logo and colours are never hard-coded in views: use `setting('brand_name')` and the CSS variables
+  (`--c-primary`, `--c-accent`, `--c-bg`, `--c-surface`, `--c-text`).
+* Schema: MySQL syntax, `id INTEGER NOT NULL AUTO_INCREMENT PRIMARY KEY`, `CREATE TABLE IF NOT EXISTS`, indexes as
+  separate `CREATE INDEX IF NOT EXISTS`... (SQLite-compatible subset: no ENUM, no ON UPDATE, no inline KEY).
+  Booleans are `BOOLEAN`, money `DECIMAL(12,2)`, timestamps `DATETIME`.
+* Legacy Flask password hashes (scrypt/pbkdf2) are verified by `PasswordHasher` and upgraded to bcrypt on login.
+
+## Verifying a module
+
+```powershell
+$env:DATABASE_URL='sqlite:///storage/dev_<name>.sqlite'; C:\php\php.exe bin\migrate.php
+C:\php\php.exe -l path\to\file.php
+C:\php\php.exe tests\smoke.php
+C:\php\php.exe tests\api_keys_test.php
+```
+
+The smoke test uses a uniquely named temporary SQLite database and checks
+parameterless GET routes for server errors. It does not verify complete route
+coverage, successful page rendering, POST flows, or external integrations.
+The polling endpoint returns HTTP 503 when neither `POLL_SECRET` nor
+`ELSBEE_API_KEY` is configured; the smoke test uses a test-only polling secret.

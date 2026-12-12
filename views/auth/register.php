@@ -1,0 +1,130 @@
+<div class="min-h-screen flex items-center justify-center px-4">
+    <div class="w-full max-w-md">
+      <div class="text-center mb-8">
+        <a href="/landing">
+          <img
+            src="<?= e(setting('brand_logo_url') ?: '/assets/logo.png') ?>?v=2"
+            alt="<?= e(setting('brand_name')) ?>"
+            class="h-14 w-auto mx-auto mb-4 hover:opacity-80 transition"
+          />
+        </a>
+        <p class="text-slate-500 text-sm mt-1">Join <?= e(setting('brand_name')) ?></p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+        <form method="POST" class="space-y-4"><?= csrf_field() ?>
+          <input type="hidden" name="step" value="register" />
+          <input type="hidden" name="ref" value="<?= e($ref ?? '') ?>" />
+          <?php if (!empty($referrer)): ?>
+            <div
+              class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-700"
+            >
+              👤 You're registering as a subagent under
+              <strong><?= e($referrer['username']) ?></strong>
+            </div>
+          <?php endif ?>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2"
+              >Username</label
+            >
+            <input
+              type="text"
+              name="username"
+              required
+              placeholder="johndoe"
+              class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2"
+              >Email</label
+            >
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="you@example.com"
+              class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2"
+              >Password</label
+            >
+            <div class="relative">
+              <input
+                type="password"
+                name="password"
+                id="passwordInput"
+                required
+                placeholder="••••••••"
+                class="w-full px-4 py-3 pr-12 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                type="button"
+                onclick="togglePassword()"
+                class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors"
+              >
+                <i data-lucide="eye" id="eyeIcon" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all"
+          >
+            Create Account
+          </button>
+        </form>
+        <p class="text-center text-sm text-slate-500 mt-4">
+          Already have an account?
+          <a
+            href="/login"
+            class="text-blue-600 font-medium"
+            >Sign in</a
+          >
+        </p>
+        <p class="text-center text-xs text-slate-400 mt-3">
+          By registering you agree to our
+          <a
+            href="/terms"
+            class="text-blue-500 hover:underline"
+            >Terms</a
+          >
+          and
+          <a
+            href="/privacy"
+            class="text-blue-500 hover:underline"
+            >Privacy Policy</a
+          >
+        </p>
+        <?php if (!empty($admin_slug)): ?>
+          <div class="mt-4 pt-4 border-t border-slate-100 text-center">
+            <p class="text-xs text-slate-400 mb-2">Want to buy now?</p>
+            <a
+              href="/buy/direct-purchase"
+              class="inline-block w-full text-center bg-green-50 hover:bg-green-100 text-green-700 font-semibold py-3 rounded-xl border border-green-200 transition-all text-sm"
+            >
+              ⚡ Skip signup and purchase directly
+            </a>
+          </div>
+        <?php endif ?>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    function togglePassword() {
+      const input = document.getElementById("passwordInput");
+      const icon = document.getElementById("eyeIcon");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.setAttribute("data-lucide", "eye-off");
+      } else {
+        input.type = "password";
+        icon.setAttribute("data-lucide", "eye");
+      }
+      lucide.createIcons();
+    }
+  </script>
+

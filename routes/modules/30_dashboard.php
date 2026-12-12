@@ -1,0 +1,54 @@
+<?php
+declare(strict_types=1);
+
+use App\Core\Router;
+use App\Controllers\DashboardController;
+use App\Controllers\PublicBuyController;
+use App\Controllers\OrderController;
+use App\Controllers\PromoController;
+use App\Controllers\TrackingController;
+use App\Controllers\DashboardReportsController;
+
+return function (Router $r): void {
+    $r->get('/', [OrderController::class, 'index'], ['auth']);
+    $r->post('/buy', [OrderController::class, 'buy'], ['auth']);
+    $r->any('/track', [TrackingController::class, 'track']);
+    $r->get('/api/provider-balances', [DashboardController::class, 'providerBalances'], ['auth']);
+    $r->get('/api/sms-balances', [DashboardController::class, 'smsBalances'], ['auth']);
+    $r->get('/api/delivery-tracker', [TrackingController::class, 'tracker'], ['auth']);
+    $r->post('/orders/sync-status', [TrackingController::class, 'sync'], ['auth']);
+    $r->any('/promo', [PromoController::class, 'claim'], ['auth']);
+    $r->any('/bulk-order', [OrderController::class, 'bulk'], ['auth']);
+    $r->any('/buy/direct-purchase', [PublicBuyController::class, 'directPurchase']);
+    $r->post('/buy/direct-purchase/init', [PublicBuyController::class, 'initDirectPurchase']);
+    $r->any('/buy/{username}', [PublicBuyController::class, 'buy']);
+    $r->post('/buy/{username}/init', [PublicBuyController::class, 'init']);
+    $r->post('/buy/{username}/charge-momo', [PublicBuyController::class, 'chargeMomo']);
+    $r->post('/buy/{username}/submit-otp', [PublicBuyController::class, 'submitOtp']);
+    $r->post('/buy/{username}/init-card', [PublicBuyController::class, 'initCard']);
+    $r->post('/buy/{username}/moolre', [PublicBuyController::class, 'moolre']);
+    $r->get('/api/payments/check-status', [PublicBuyController::class, 'checkPayment']);
+    $r->get('/order/success', [PublicBuyController::class, 'success']);
+    $r->post('/verify-number', [PublicBuyController::class, 'verifyNumber']);
+    $r->post('/verify-number/bulk', [PublicBuyController::class, 'verifyNumberBulk']);
+    $r->get('/transactions', [DashboardReportsController::class, 'transactions'], ['auth']);
+    $r->get('/wallet', [DashboardReportsController::class, 'wallet'], ['auth']);
+    $r->get('/earnings', [DashboardReportsController::class, 'earnings'], ['auth']);
+    $r->get('/export/transactions', [DashboardReportsController::class, 'export'], ['auth']);
+    $r->get('/my-subagents', [DashboardReportsController::class, 'subagents'], ['auth']);
+    $r->get('/my-subagents/{user_id}/orders', [DashboardReportsController::class, 'subagentOrders'], ['auth']);
+    $r->get('/my-orders', [DashboardReportsController::class, 'agentOrders'], ['auth']);
+    $r->post('/wallet/toggle-link', [DashboardController::class, 'toggleLink'], ['auth']);
+    $r->post('/wallet/set-hours', [DashboardController::class, 'setLinkHours'], ['auth']);
+    $r->get('/api/earnings-chart', [DashboardController::class, 'earningsChart'], ['auth']);
+    $r->get('/profile', [DashboardController::class, 'profile'], ['auth']);
+    $r->post('/profile/update', [DashboardController::class, 'updateProfile'], ['auth']);
+    $r->post('/profile/change-password', [DashboardController::class, 'changePassword'], ['auth']);
+    $r->post('/profile/toggle-2fa', [DashboardController::class, 'toggle2fa'], ['auth']);
+    $r->get('/profile/login-history', [DashboardController::class, 'loginHistory'], ['auth']);
+    $r->get('/beneficiaries', [DashboardController::class, 'beneficiaries'], ['auth']);
+    $r->any('/beneficiaries/add', [DashboardController::class, 'addBeneficiary'], ['auth']);
+    $r->any('/beneficiaries/{beneficiary_id}/edit', [DashboardController::class, 'editBeneficiary'], ['auth']);
+    $r->post('/beneficiaries/{beneficiary_id}/toggle-favorite', [DashboardController::class, 'toggleFavorite'], ['auth']);
+    $r->post('/beneficiaries/{beneficiary_id}/delete', [DashboardController::class, 'deleteBeneficiary'], ['auth']);
+};

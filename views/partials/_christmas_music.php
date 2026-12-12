@@ -1,0 +1,99 @@
+<?php if (in_array($seasonal_theme, ['christmas','new_month','new_year'], true)): ?>
+<?php $music_name = $seasonal_theme === 'christmas' ? 'Christmas music' : 'celebration music'; ?>
+<style>
+    .christmas-music { position:fixed;left:16px;bottom:80px;z-index:9000;font-family:inherit; }
+    .christmas-music button { position:relative;display:grid;place-items:center;width:52px;height:52px;padding:0;border:1px solid #bfd8c9;border-radius:12px;background:#124b3e;color:#f6d891;box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:pointer; }
+    .christmas-music button:focus-visible { outline:3px solid #eabb70;outline-offset:3px; }
+    .christmas-music button:disabled { opacity:.65;cursor:wait; }
+    .christmas-music-bars { position:absolute;right:5px;bottom:5px;display:none;align-items:end;gap:2px;height:10px; }
+    .christmas-music button.is-playing .christmas-music-bars { display:flex; }
+    .christmas-music-bars i { width:2px;height:9px;border-radius:2px;background:#f6d891;transform-origin:bottom;animation:christmas-music-beat .75s ease-in-out infinite alternate; }
+    .christmas-music-bars i:nth-child(2) { animation-delay:-.35s; }
+    .christmas-music-bars i:nth-child(3) { animation-delay:-.6s; }
+    @keyframes christmas-music-beat { from { transform:scaleY(.3); } to { transform:scaleY(1); } }
+    .christmas-music-status { position:absolute;left:0;bottom:calc(100% + 8px);width:min(280px, calc(100vw - 32px));box-sizing:border-box;margin:0;padding:8px;border-radius:8px;background:#fff;color:#9f1239;font-size:12px;line-height:1.4; }
+    .christmas-music-status:empty { display:none; }
+    @media (prefers-reduced-motion:reduce) { .christmas-music-bars i { animation:none; } .christmas-music-bars i:nth-child(2) { height:5px; } }
+</style>
+<div class="christmas-music" aria-label="<?= e($music_name) ?>" data-music-name="<?= e($music_name) ?>">
+    <audio preload="none" loop src="<?= e(asset($seasonal_theme === 'christmas' ? 'audio/christmas-original.wav' : 'audio/celebration-original.wav')) ?>"></audio>
+    <button type="button" aria-pressed="false" aria-label="Play <?= e($music_name) ?>" title="Play <?= e($music_name) ?>">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4"></circle><path d="M12 18V2l7 4"></path></svg>
+        <span class="christmas-music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <p class="christmas-music-status" role="status" aria-live="polite"></p>
+</div>
+<script>
+    (function () {
+        const widget = document.querySelector('.christmas-music');
+        const audio = widget.querySelector('audio');
+        const button = widget.querySelector('button');
+        const status = widget.querySelector('.christmas-music-status');
+        const musicName = widget.dataset.musicName;
+        const preferenceKey = 'bdoz_christmas_music';
+        let storageMessage = '';
+        let playbackMessage = '';
+        audio.volume = 0.35;
+        function showStatus() {
+            status.textContent = [playbackMessage, storageMessage].filter(Boolean).join(' ');
+        }
+        function savePreference(key, value) {
+            try {
+                localStorage.setItem(key, value);
+                storageMessage = '';
+            } catch (error) {
+                storageMessage = 'Your music preference could not be saved in this browser.';
+            }
+            showStatus();
+        }
+        function setPlaying(playing) {
+            button.setAttribute('aria-pressed', String(playing));
+            const action = (playing ? 'Pause ' : 'Play ') + musicName;
+            button.setAttribute('aria-label', action);
+            button.setAttribute('title', action);
+            button.classList.toggle('is-playing', playing);
+        }
+        async function startMusic(manual) {
+            button.disabled = true;
+            playbackMessage = '';
+            showStatus();
+            try {
+                await audio.play();
+                if (manual) savePreference(preferenceKey, 'playing');
+            } catch (error) {
+                setPlaying(false);
+                playbackMessage = error.name === 'NotAllowedError'
+                    ? (manual ? 'Your browser blocked playback. Please try again.'
+                        : 'Your browser blocked automatic playback. Tap the music icon to listen.')
+                    : 'Music could not be played. Please try again.';
+                showStatus();
+            } finally {
+                button.disabled = false;
+            }
+        }
+        button.addEventListener('click', function () {
+            if (!audio.paused) {
+                audio.pause();
+                savePreference(preferenceKey, 'paused');
+                return;
+            }
+            startMusic(true);
+        });
+        audio.addEventListener('play', function () { setPlaying(true); });
+        audio.addEventListener('pause', function () { setPlaying(false); });
+        audio.addEventListener('error', function () {
+            setPlaying(false);
+            playbackMessage = 'Music could not be loaded. Please try again.';
+            showStatus();
+        });
+        let preference;
+        try {
+            preference = localStorage.getItem(preferenceKey);
+        } catch (error) {
+            storageMessage = 'Your music preference could not be loaded in this browser.';
+            showStatus();
+        }
+        if (preference !== 'paused') startMusic(false);
+    })();
+</script>
+<?php endif ?>

@@ -1,0 +1,196 @@
+
+
+
+<div class="max-w-3xl mx-auto space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800">My Storefront</h1>
+        <p class="text-sm text-slate-500 mt-1">Tell us how customers will find your shop. BDOZ reviews each application before setup.</p>
+    </div>
+
+    <?php if ($storefront): ?>
+    <?php $customer_shop_host = $storefront['status'] === 'active' && $storefront['custom_domain_status'] === 'verified' && $storefront['custom_domain'] ? $storefront['custom_domain'] : $storefront['subdomain'] . '.' . $base_domain; ?>
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+        <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase <?= e($storefront['status'] === 'suspended' ? 'bg-red-100 text-red-700' : ($storefront['status'] === 'active' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700')) ?>"><?= e($storefront['status']) ?></span>
+            <h2 class="text-lg font-bold text-slate-800"><?= e($storefront['name']) ?></h2>
+        </div>
+        <p class="text-sm text-slate-600">Customer shop link:
+            <a class="font-semibold text-blue-700 underline" href="https://<?= e($customer_shop_host) ?>" target="_blank" rel="noopener noreferrer">https://<?= e($customer_shop_host) ?></a>
+        </p>
+        <?php if ($owner_purchase_url): ?>
+        <p class="text-sm text-slate-600">Your direct customer purchase link:
+            <a class="font-semibold text-blue-700 underline" href="<?= e($owner_purchase_url) ?>" target="_blank" rel="noopener noreferrer"><?= e($owner_purchase_url) ?></a>
+        </p>
+        <?php endif; ?>
+        <p class="text-sm text-slate-600">Customers can buy from your direct purchase link or choose one of your shop agents below. No customer account is needed.</p>
+        <?php if ($storefront['custom_domain']): ?>
+        <p class="text-sm text-slate-600">Custom domain:
+            <?php if ($storefront['custom_domain_status'] == 'verified'): ?>
+            <a class="font-semibold text-blue-700 underline" href="https://<?= e($storefront['custom_domain']) ?>" target="_blank" rel="noopener noreferrer">https://<?= e($storefront['custom_domain']) ?></a>
+            <?php else: ?><strong><?= e($storefront['custom_domain']) ?></strong><?php endif; ?>
+            — <?= e($storefront['custom_domain_status']) ?>
+        </p>
+        <?php endif; ?>
+        <?php if ($storefront['status'] == 'suspended'): ?>
+        <p class="text-sm text-red-700">BDOZ has paused customer purchases for this storefront. Contact BDOZ support if you need more information. Your account and shop data remain available.</p>
+        <?php elseif ($storefront['status'] != 'active'): ?>
+        <p class="text-sm text-amber-700">Your storefront can accept orders after BDOZ activates it and approved shop agents publish prices.</p>
+        <?php else: ?>
+        <p class="text-sm text-green-700">Your storefront is active. Share the customer shop link or an active agent’s purchase link below.</p>
+        <?php endif; ?>
+    </section>
+    <form method="post" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5"><?= csrf_field() ?>
+        <input type="hidden" name="action" value="save_branding">
+        <div>
+            <h2 class="font-bold text-slate-800">Customize your shop</h2>
+            <p class="text-xs text-slate-500 mt-1">These settings control the public shop preview. Prices and checkout are not enabled yet.</p>
+        </div>
+        <label class="block text-sm font-medium text-slate-700">Shop name
+            <input name="shop_name" required maxlength="120" value="<?= e($storefront['name']) ?>"
+                class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500">
+        </label>
+        <label class="block text-sm font-medium text-slate-700">Short tagline <span class="font-normal text-slate-500">— optional, up to 160 characters</span>
+            <input name="tagline" maxlength="160" value="<?= e(($storefront['tagline'] ?: '')) ?>"
+                placeholder="What makes your shop special?"
+                class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500">
+        </label>
+        <label class="block text-sm font-medium text-slate-700">Shop description <span class="font-normal text-slate-500">— optional, up to 2,000 characters</span>
+            <textarea name="description" rows="4" maxlength="2000"
+                placeholder="Introduce your shop and the service you provide."
+                class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500"><?= e(($storefront['description'] ?: '')) ?></textarea>
+        </label>
+        <div class="grid sm:grid-cols-2 gap-4">
+            <label class="block text-sm font-medium text-slate-700">Main brand color
+                <input type="color" name="primary_color" required value="<?= e(($storefront['primary_color'] ?: '#2563eb')) ?>"
+                    class="mt-1 block h-12 w-full rounded-xl border border-slate-300 bg-white p-1">
+            </label>
+            <label class="block text-sm font-medium text-slate-700">Header color
+                <input type="color" name="accent_color" required value="<?= e(($storefront['accent_color'] ?: '#0f172a')) ?>"
+                    class="mt-1 block h-12 w-full rounded-xl border border-slate-300 bg-white p-1">
+            </label>
+        </div>
+        <button type="submit" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">Save shop design</button>
+    </form>
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+        <div>
+            <h2 class="font-bold text-slate-800">Shop-agent requests</h2>
+            <p class="text-xs text-slate-500 mt-1">Applicants use separate shop-only credentials. Approving a member activates their public shop path; it does not give them a BDOZ wallet or enable checkout.</p>
+        </div>
+        <?php if ($storefront_agents): ?>
+        <div class="space-y-3">
+            <?php foreach ($storefront_agents as $agent): ?>
+            <article class="rounded-xl border border-slate-200 p-4">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <div class="font-semibold text-slate-800"><?= e($agent['display_name']) ?></div>
+                        <div class="text-sm text-slate-500"><?= e($agent['email']) ?><?php if ($agent['phone']): ?> · <?= e($agent['phone']) ?><?php endif; ?></div>
+                        <div class="mt-1 text-sm text-slate-600">Requested path: <code>/buy/<?= e($agent['path_slug']) ?></code></div>
+                        <span class="mt-2 inline-block rounded-full px-2.5 py-1 text-xs font-bold uppercase
+                            <?php if ($agent['status'] == 'active'): ?>bg-green-100 text-green-700<?php elseif ($agent['status'] == 'pending'): ?>bg-amber-100 text-amber-700<?php else: ?>bg-slate-100 text-slate-600<?php endif; ?>">
+                            <?= e($agent['status']) ?>
+                        </span>
+                        <?php if ($agent['review_reason']): ?><p class="mt-2 text-sm text-red-700"><?= e($agent['review_reason']) ?></p><?php endif; ?>
+                        <?php if ($agent['status'] == 'active'): ?>
+                        <a class="mt-2 block text-sm font-semibold text-blue-600" href="https://<?= e($storefront['subdomain']) ?>.<?= e($base_domain) ?>/buy/<?= e($agent['path_slug']) ?>" target="_blank" rel="noopener noreferrer">Customer purchase link: https://<?= e($storefront['subdomain']) ?>.<?= e($base_domain) ?>/buy/<?= e($agent['path_slug']) ?></a>
+                        <?php endif; ?>
+                    </div>
+                    <div class="flex gap-2">
+                        <?php if (in_array($agent['status'], ['pending', 'rejected'], true)): ?>
+                        <form method="post" action="<?= e('/storefront/agents/' . $agent['id'] . '/review') ?><?= csrf_field() ?>">
+                            <input type="hidden" name="form_token" value="<?= e($member_form_token) ?>">
+                            <button name="decision" value="approve" class="rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white">Approve</button>
+                        </form>
+                        <?php endif; ?>
+                        <?php if ($agent['status'] == 'pending'): ?>
+                        <form method="post" action="<?= e('/storefront/agents/' . $agent['id'] . '/review') ?><?= csrf_field() ?>" class="flex flex-col gap-2">
+                            <input type="hidden" name="form_token" value="<?= e($member_form_token) ?>">
+                            <input name="reason" required maxlength="500" placeholder="Reason if declining"
+                                class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            <button name="decision" value="reject" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white">Decline</button>
+                        </form>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </article>
+            <?php endforeach; ?>
+        </div>
+        <?php else: ?>
+        <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No agent requests yet. Applicants can sign up from your shop page.</p>
+        <?php endif; ?>
+    </section>
+    <?php elseif ($application && $application['status'] == 'pending'): ?>
+    <section class="bg-amber-50 border border-amber-200 rounded-2xl p-6">
+        <h2 class="font-bold text-amber-900">Application under review</h2>
+        <p class="text-sm text-amber-800 mt-2"><?= e($application['shop_name']) ?> · <?= e($application['requested_subdomain']) ?>.<?= e($base_domain) ?></p>
+    </section>
+    <?php else: ?>
+    <?php if ($application && $application['status'] == 'rejected'): ?>
+    <section class="bg-red-50 border border-red-200 rounded-2xl p-6">
+        <h2 class="font-bold text-red-900">Application needs changes</h2>
+        <p class="text-sm text-red-800 mt-2"><?= e($application['review_reason']) ?></p>
+        <p class="text-xs text-red-700 mt-2">Update the details below and resubmit for review.</p>
+    </section>
+    <?php endif; ?>
+
+    <form method="post" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5"><?= csrf_field() ?>
+        <div>
+            <h2 class="font-bold text-slate-800">Store and business details</h2>
+            <p class="text-xs text-slate-500 mt-1">These details help customers identify your shop and let BDOZ review your application.</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+            <label class="block text-sm font-medium text-slate-700">Shop name <span class="font-normal text-slate-500">— shown to customers</span>
+                <input name="shop_name" required maxlength="120" value="<?= e(($application['shop_name'] ?? '')) ?>"
+                    placeholder="For example, Ama Data Shop"
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" autocomplete="organization">
+            </label>
+            <label class="block text-sm font-medium text-slate-700">Shop web address
+                <span class="block text-xs font-normal text-slate-500 mt-1">Choose the first part of your BDOZ shop URL.</span>
+                <div class="flex mt-1">
+                    <input name="subdomain" required maxlength="63" pattern="[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]|[a-zA-Z0-9]"
+                        value="<?= e(($application['requested_subdomain'] ?? '')) ?>" placeholder="your-shop"
+                        aria-label="Shop subdomain" class="min-w-0 flex-1 rounded-l-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    <span class="flex items-center px-3 border border-l-0 border-slate-300 rounded-r-xl bg-slate-50 text-sm text-slate-600">.<?= e($base_domain) ?></span>
+                </div>
+                <span class="block text-xs font-normal text-slate-500 mt-1">Use letters, numbers, and hyphens; no spaces. Example: <strong>your-shop.<?= e($base_domain) ?></strong></span>
+            </label>
+            <label class="block text-sm font-medium text-slate-700 md:col-span-2">Your own domain <span class="font-normal text-slate-500">— optional</span>
+                <span class="block text-xs font-normal text-slate-500 mt-1">Only enter a domain you own. Leave blank if you want to use the BDOZ address above.</span>
+                <input name="custom_domain" placeholder="shop.example.com (no https://)"
+                    value="<?= e(($application['custom_domain'] ?? '')) ?>"
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                <span class="block text-xs text-slate-500 mt-1">We’ll provide DNS instructions after review. The domain will not work until ownership, DNS, and HTTPS are verified.</span>
+            </label>
+            <label class="block text-sm font-medium text-slate-700">Business name <span class="font-normal text-slate-500">— your registered or trading name</span>
+                <input name="business_name" required maxlength="160" value="<?= e(($application['business_name'] ?? '')) ?>"
+                    placeholder="Name of your business" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+            </label>
+            <label class="block text-sm font-medium text-slate-700">Contact person <span class="font-normal text-slate-500">— who BDOZ can reach</span>
+                <input name="contact_name" required maxlength="120" value="<?= e(($application['contact_name'] ?? '')) ?>"
+                    placeholder="First and last name" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" autocomplete="name">
+            </label>
+            <label class="block text-sm font-medium text-slate-700">Contact email <span class="font-normal text-slate-500">— for application updates</span>
+                <input type="email" name="contact_email" required maxlength="120" value="<?= e(($application['contact_email'] ?? $current_user['email'] ?? '')) ?>"
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" autocomplete="email">
+            </label>
+            <label class="block text-sm font-medium text-slate-700">Contact phone <span class="font-normal text-slate-500">— include country code if needed</span>
+                <input name="contact_phone" required maxlength="30" value="<?= e(($application['contact_phone'] ?? $current_user['phone'] ?? '')) ?>"
+                    placeholder="024 000 0000" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" autocomplete="tel">
+            </label>
+            <label class="block text-sm font-medium text-slate-700 md:col-span-2">What does your shop sell? <span class="font-normal text-slate-500">— optional</span>
+                <textarea name="business_description" rows="3" maxlength="2000" placeholder="Briefly describe your business and the services you offer."
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"><?= e(($application['business_description'] ?? '')) ?></textarea>
+            </label>
+        </div>
+
+        <div class="border-t border-slate-100 pt-5 space-y-4">
+            <div>
+                <h2 class="font-bold text-slate-800">Customer payments</h2>
+                <p class="text-xs text-slate-500 mt-1">Customer payments are processed through BDOZ Paystack. You can request withdrawal of shop earnings from your storefront dashboard after they are credited.</p>
+            </div>
+            <p class="text-xs text-amber-700">Payouts are manually sent after review by a BDOZ administrator.</p>
+        </div>
+        <button type="submit" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">Submit application</button>
+    </form>
+    <?php endif; ?>
+</div>
+

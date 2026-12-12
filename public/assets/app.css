@@ -1,0 +1,27 @@
+:root{--c-primary:#2563eb;--c-accent:#f59e0b;--c-bg:#0b1220;--c-surface:#111a2e;--c-text:#e5e7eb;--c-muted:#94a3b8;--c-border:rgba(148,163,184,.2);--radius:12px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--c-bg);color:var(--c-text);line-height:1.5}
+a{color:var(--c-primary);text-decoration:none}
+a:hover{text-decoration:underline}
+.site-header,.site-footer{display:flex;align-items:center;gap:1rem;padding:.9rem 1.25rem;background:var(--c-surface);border-bottom:1px solid var(--c-border)}
+.site-footer{border-top:1px solid var(--c-border);border-bottom:0;color:var(--c-muted);margin-top:2rem}
+.site-header nav{margin-left:auto;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--c-text)}
+main{max-width:1100px;margin:1.5rem auto;padding:0 1rem}
+.card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem}
+.center{text-align:center}
+.btn,button.btn{display:inline-block;background:var(--c-primary);color:#fff;border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font:inherit}
+.btn:hover{filter:brightness(1.1);text-decoration:none}
+button.link{background:none;border:0;color:var(--c-primary);cursor:pointer;font:inherit;padding:0}
+form.inline{display:inline}
+label{display:block;margin:.6rem 0 .25rem;color:var(--c-muted);font-size:.9rem}
+input,select,textarea{width:100%;padding:.55rem .7rem;border-radius:8px;border:1px solid var(--c-border);background:var(--c-bg);color:var(--c-text);font:inherit}
+table{width:100%;border-collapse:collapse}
+th,td{padding:.55rem .6rem;border-bottom:1px solid var(--c-border);text-align:left}
+.flash{padding:.7rem 1rem;border-radius:8px;margin-bottom:1rem;border:1px solid var(--c-border)}
+.flash-success{background:rgba(34,197,94,.12)}
+.flash-danger,.flash-error{background:rgba(239,68,68,.12)}
+.flash-warning{background:rgba(245,158,11,.12)}
+.flash-info{background:rgba(59,130,246,.12)}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+pre{overflow:auto;background:var(--c-bg);padding:.75rem;border-radius:8px}
