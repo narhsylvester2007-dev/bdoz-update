@@ -17,7 +17,7 @@ final class CheckerDatamart
             $ch=curl_init($base.$path);
             curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_TIMEOUT=>$method==='POST'?30:15]);
             if ($payload!==null) curl_setopt($ch,CURLOPT_POSTFIELDS,json_encode($payload));
-            $body=curl_exec($ch); $error=curl_error($ch); $code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch);
+            $body=curl_exec($ch); $error=curl_error($ch); $code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
             if ($body===false) return ['status'=>'error','message'=>$error ?: 'Provider request failed','outcome_unknown'=>$method==='POST'];
             $result=json_decode((string)$body,true);
             if (!is_array($result)) return ['status'=>'error','message'=>'Invalid provider response','outcome_unknown'=>$method==='POST'];

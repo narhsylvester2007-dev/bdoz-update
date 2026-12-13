@@ -15,7 +15,7 @@ final class YoyoMedia
         try {
             if (self::$transport !== null) return (self::$transport)($url,$data,30);
             $ch=curl_init($url); curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($data),CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>30,CURLOPT_FOLLOWLOCATION=>false]);
-            $raw=curl_exec($ch); $error=curl_error($ch); curl_close($ch);
+            $raw=curl_exec($ch); $error=curl_error($ch);
             if ($raw===false) return ['error'=>$error ?: 'Provider request failed'];
             $result=json_decode((string)$raw,true);
             return is_array($result) ? $result : ['error'=>'Unexpected response from provider'];

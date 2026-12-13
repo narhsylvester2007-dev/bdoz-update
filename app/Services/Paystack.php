@@ -16,7 +16,7 @@ final class Paystack
             if (self::$transport !== null) return (self::$transport)($method,$url,$headers,$body,$timeout);
             $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_TIMEOUT=>$timeout,CURLOPT_FOLLOWLOCATION=>false]);
             if ($body!==null) curl_setopt($ch,CURLOPT_POSTFIELDS,json_encode($body));
-            $raw=curl_exec($ch);$error=curl_error($ch);$http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);
+            $raw=curl_exec($ch);$error=curl_error($ch);$http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
             if ($raw===false) return ['status'=>false,'message'=>$error ?: 'Paystack request failed','_http'=>$http];
             $result=json_decode((string)$raw,true);if (!is_array($result)) $result=['status'=>false,'message'=>substr((string)$raw,0,200)];
             $result['_http']=$http;return $result;

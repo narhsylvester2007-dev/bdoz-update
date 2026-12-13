@@ -15,7 +15,7 @@ final class WithdrawalDatamart
         $headers=['Content-Type: application/json','X-API-Key: '.$key,'X-Idempotency-Key: '.$ref,'X-Signature: '.$sig,'X-Timestamp: '.$ts];
         try {
             if(self::$transport!==null) return (self::$transport)('POST',$url,$headers,$data);
-            $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>$headers,CURLOPT_POSTFIELDS=>$body,CURLOPT_TIMEOUT=>30]);$raw=curl_exec($ch);$error=curl_error($ch);$http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);
+            $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>$headers,CURLOPT_POSTFIELDS=>$body,CURLOPT_TIMEOUT=>30]);$raw=curl_exec($ch);$error=curl_error($ch);$http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
             if($raw===false) return ['status'=>'error','message'=>$error ?: 'Request failed','definitive'=>false];
             $out=json_decode((string)$raw,true);if(!is_array($out)) return ['status'=>'error','message'=>'Invalid DataMart response','definitive'=>false];
             $out['definitive']=$http>=400 && $http<500;return $out;

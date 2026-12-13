@@ -18,7 +18,7 @@ final class Moolre
         try {
             if(self::$transport!==null) return (self::$transport)('POST',$url,$headers,$payload,30);
             $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>$headers,CURLOPT_POSTFIELDS=>json_encode($payload),CURLOPT_TIMEOUT=>30]);
-            $body=curl_exec($ch);$error=curl_error($ch);$http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);
+            $body=curl_exec($ch);$error=curl_error($ch);$http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
             if($body===false) return ['status'=>0,'message'=>$error ?: 'Moolre request failed','_http'=>$http];
             $data=json_decode((string)$body,true);if(!is_array($data)) return ['status'=>0,'message'=>'Invalid JSON response: '.substr((string)$body,0,100),'_http'=>$http];
             $data['_http']=$http;return $data;
