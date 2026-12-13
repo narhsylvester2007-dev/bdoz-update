@@ -32,10 +32,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_users_ussd_code ON users(ussd_code);
 
 CREATE TABLE IF NOT EXISTS site_config (
     id INTEGER NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    key VARCHAR(100) NOT NULL,
+    `key` VARCHAR(100) NOT NULL,
     value VARCHAR(200) NOT NULL DEFAULT ''
 );
-CREATE UNIQUE INDEX IF NOT EXISTS uq_site_config_key ON site_config(key);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_site_config_key ON site_config(`key`);
 
 CREATE TABLE IF NOT EXISTS announcements (
     id INTEGER NOT NULL AUTO_INCREMENT PRIMARY KEY,
