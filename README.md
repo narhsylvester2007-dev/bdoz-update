@@ -15,6 +15,14 @@ Run the schema migrator before using the data-order API. A provider timeout or
 ambiguous response leaves an order on hold and returns HTTP 202 with its
 reference; clients must check its status rather than submit it again.
 
+For a restored Python database, `php bin/migrate_additional_tables.php
+--database=STAGING_DATABASE` checks the target without changing it. After backing up
+and verifying the isolated staging database, repeat with `--apply` to create only the
+six newer PHP tables. The command refuses to proceed if any target table already
+exists. MySQL/MariaDB DDL is not transactional; if it stops after creating tables,
+review the reported changes before retrying. This does not resolve other schema,
+data, or feature compatibility gaps; do not use it as approval for a live cutover.
+
 ## Run locally
 
 ```powershell
